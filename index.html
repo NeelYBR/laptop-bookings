@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laptop bookings</title>
+<title>YBR Laptop Bookings</title>
+<link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#5f5f5f,#a3a3a3);--grey:light-dark(#ececec,#232323);--grey2:light-dark(#cfcfcf,#3a3a3a);--red:light-dark(#e4002b,#ff3355);--card:light-dark(#fff,#151515)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a30);--ink:light-dark(#14223f,#eef2f8);--navy:#1c2d4e;--pri:light-dark(#1c2d4e,#f5a01a);--prit:light-dark(#fff,#14223f);--acc:#f5a01a;--grn:#8cc63f;--blu:#2aa3d8;--mute:light-dark(#5f5f5f,#a3a3a3);--grey:light-dark(#edf0f5,#1c2a45);--grey2:light-dark(#cdd4e0,#34456a);--red:light-dark(#e4002b,#ff3355);--card:light-dark(#fff,#151515)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0 0 .5em}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px}h3{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px}h3{font-size:18px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
 pre,.scroll{overflow-x:auto}button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--grey2)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -22,27 +23,30 @@ pre,.scroll{overflow-x:auto}button,input,select,textarea{font:inherit;color:inhe
 </head>
 <body>
 <style>
-.top{background:#111;color:#fff;border-bottom:6px solid var(--red)}
-.topin{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-top:18px}
-.brand b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1}
-.brand span{display:block;color:#bbb;font-size:14px;margin:6px 0 12px}
+.top{background:var(--navy);color:#fff;position:relative}
+.top::after{content:'';display:block;height:6px;background:linear-gradient(90deg,var(--acc) 0 45%,var(--grn) 45% 70%,var(--blu) 70%)}
+.brandrow{display:flex;align-items:center;gap:16px}.brandrow img{height:64px;width:auto;border-radius:6px;flex:none}
+.topin{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-top:14px}
+.brand b{display:block;font-family:'Libre Caslon Text',Georgia,serif;font-weight:700;font-size:clamp(22px,3vw,30px);line-height:1.05}
+.brand .tag{display:block;color:#c9d3e6;font-size:14px;margin:4px 0 0}.brand .tag i{color:var(--acc);font-style:italic}
+.brand #who{display:block;color:#c9d3e6;font-size:14px;margin:8px 0 12px}
 .linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
-.pick{display:block;color:inherit;text-decoration:none;border-top:4px solid var(--ink)}.pick:hover h2{color:var(--red)}.pick .btn{pointer-events:none}
+.pick{display:block;color:inherit;text-decoration:none;border-top:4px solid var(--ink)}.pick:hover h2{color:var(--blu)}.pick .btn{pointer-events:none}
 .back{color:var(--mute);text-decoration:none;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--ink);border-radius:20px;padding:2px 4px 2px 12px;font-weight:700}
 .chip button{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;min-width:28px;min-height:28px;border-radius:50%;color:inherit}.chip button:hover{background:var(--grey)}
-.brand .so{background:none;border:1px solid #666;border-radius:4px;padding:3px 10px;color:#fff;cursor:pointer;margin-left:6px;font-size:13px;min-height:30px}
+.brand .so{background:none;border:1px solid #7f8fb0;border-radius:4px;padding:3px 10px;color:#fff;cursor:pointer;margin-left:6px;font-size:13px;min-height:30px}
 .brand select{background:#222;border:1px solid #555;border-radius:4px;padding:2px 6px;color:#fff}
 nav{display:flex;gap:2px;align-self:flex-end}
-nav a{flex:none;color:#ddd;text-decoration:none;padding:12px 14px;font-weight:600;font-size:15px;border-radius:4px 4px 0 0}
-nav a:hover{color:#fff;background:#222}nav a[aria-current]{background:var(--red);color:#fff}
-nav .badge{display:inline-block;background:#fff;color:#111;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
-nav .sep{flex:none;width:1px;background:#444;margin:10px 8px}
+nav a{flex:none;color:#dfe5f1;text-decoration:none;padding:12px 14px;font-weight:600;font-size:15px;border-radius:4px 4px 0 0}
+nav a:hover{color:#fff;background:#2a3d64}nav a[aria-current]{background:var(--acc);color:#14223f}
+nav .badge{display:inline-block;background:#fff;color:#14223f;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+nav .sep{flex:none;width:1px;background:#4a5d85;margin:10px 8px}
 #banner:not(:empty){background:var(--grey);padding:10px 0;font-size:15px}
 #banner p{margin:0}
 </style>
 <header class="top"><div class="wrap topin">
-<div class="brand"><b id="school">Laptop bookings</b><span id="who">Signing in…</span></div>
+<div class="brand"><div class="brandrow"><img src="ybr-logo.jpg" alt="YBR, Yeshivah-Beth Rivkah Colleges"><div><b id="school">YBR Laptop Bookings</b><span class="tag">Yeshivah-Beth Rivkah Colleges · <i>Educating for Life</i></span></div></div><span id="who">Signing in…</span></div>
 <nav id="nav" class="scroll" aria-label="Sections"></nav>
 </div></header>
 <div id="banner"></div>
@@ -54,7 +58,7 @@ main.wrap{padding-top:28px;padding-bottom:80px}
 .card{border-top:4px solid var(--ink);padding-top:16px}
 label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}
 label input,label select,label textarea{display:block;width:100%;margin-top:5px;font-size:16px;font-weight:400;padding:10px 11px;border:1.5px solid var(--grey2);border-radius:4px;background:var(--bg);min-height:44px}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);vertical-align:middle;margin:0 8px 0 0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--navy);vertical-align:middle;margin:0 8px 0 0}
 .chk{display:flex;align-items:center;font-weight:500}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 14px}
 fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0}
@@ -62,9 +66,9 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;font-weight:60
 .seg label{margin:0;font-weight:500}.seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--grey2);border-radius:4px;cursor:pointer}
 .seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
 .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);background:transparent;border-radius:4px;font-weight:700;cursor:pointer}
-.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:var(--prit)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.sm{min-height:34px;padding:4px 10px;font-size:14px;font-weight:600}
 .btn.ghost{border-color:var(--grey2)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -74,7 +78,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;font-weight:60
 .bad{border-left:4px solid var(--red);padding:6px 12px;margin:10px 0;font-weight:600}
 .good{border-left:4px solid var(--ink);padding:6px 12px;margin:10px 0}
 .big{display:flex;align-items:flex-end;gap:16px;margin:6px 0 10px}
-.big b{font-stretch:112%;font-weight:800;font-size:clamp(72px,11vw,120px);line-height:.85;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big b{font-family:'Libre Caslon Text',Georgia,serif;font-weight:700;font-size:clamp(72px,11vw,120px);line-height:.85;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .big span{font-size:17px;line-height:1.3;padding-bottom:6px}
 .kick{font-size:14px;color:var(--mute);margin:0 0 4px}
 </style>
@@ -87,21 +91,21 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;font-weight:60
 .slot .st{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;white-space:nowrap}
 .slot .st small{display:block;font-weight:500;color:var(--mute);font-size:12px}
 .bar{display:flex;height:30px;background:var(--grey);border-radius:2px;overflow:hidden}
-.bar i{display:flex;align-items:center;padding:0 6px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#111;border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
-:root:not([data-theme=light]) .bar i{background:light-dark(#111,#d9d9d9);color:light-dark(#fff,#111)}
-.bar i:nth-child(even){background:#555}
+.bar i{display:flex;align-items:center;padding:0 6px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--navy);border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
+:root:not([data-theme=light]) .bar i{background:light-dark(#1c2d4e,#2aa3d8);color:light-dark(#fff,#0f1a30)}
+.bar i:nth-child(even){background:var(--blu)}
 .bar i.rq,:root:not([data-theme=light]) .bar i.rq{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--grey2) 6px 12px);color:var(--ink);border:1.5px dashed var(--mute)}
 .slot .fr{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
 .slot .fr b{font-size:20px;font-weight:800}
 .slot.full .fr b{color:var(--red)}.slot.full .bar{background:var(--red)}
-.slot.sel .bar{box-shadow:inset 0 0 0 3px var(--red)}
-.slot.sel .st{color:var(--red)}
+.slot.sel .bar{box-shadow:inset 0 0 0 3px var(--acc)}
+.slot.sel .st{color:var(--acc)}
 .slot.past{opacity:.45}
 .mini .slot{grid-template-columns:4.6em minmax(0,1fr) 4.4em}.mini .bar{height:22px}
 .slot.per,.mini .slot.per{grid-template-columns:8.5em minmax(0,1fr) 5.2em;padding:6px 0}.slot.per .bar{height:40px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:4px solid var(--ink);margin-bottom:26px}
 .stats div{padding:12px 16px 14px 0;border-bottom:1px solid var(--grey2)}
-.stats b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(44px,6vw,68px);line-height:.95;font-variant-numeric:tabular-nums}
+.stats b{display:block;font-family:'Libre Caslon Text',Georgia,serif;font-weight:700;font-size:clamp(44px,6vw,68px);line-height:.95;font-variant-numeric:tabular-nums}
 .stats span{font-size:14px;color:var(--mute)}
 .stats .hot b{color:var(--red)}
 .filters{display:flex;flex-wrap:wrap;gap:0 12px;align-items:flex-end;margin-bottom:12px}
@@ -114,7 +118,7 @@ td{border-bottom:1px solid var(--grey2);padding:9px 10px 9px 0;vertical-align:to
 td .actions{margin:0;gap:6px}
 .num{font-variant-numeric:tabular-nums;text-align:right}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;border:1.5px solid currentColor;white-space:nowrap}
-.pill.out,.pill.now{background:var(--red);border-color:var(--red);color:#fff}
+.pill.out,.pill.now{background:var(--acc);border-color:var(--acc);color:#14223f}
 .pill.cancelled{color:var(--mute);text-decoration:line-through}
 .pill.returned{color:var(--mute)}
 .pill.req{border-style:dashed}
@@ -150,17 +154,17 @@ tr.cx td{color:var(--mute)}
 .tl{text-align:left;background:none;border:1.5px solid var(--grey2);border-radius:4px;padding:10px 12px;cursor:pointer;min-height:44px}
 .tl b{display:block;font-size:16px}.tl span{display:block;font-size:13px;color:var(--mute)}
 .tl.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tl.on span{color:inherit;opacity:.8}
-.tl.off{border-color:var(--red)}.tl.add b{color:var(--red)}.tl.on.add b{color:inherit}
+.tl.off{border-color:var(--red)}.tl.add b{color:var(--blu)}.tl.on.add b{color:inherit}
 .devt input,.devt select,td>input,td>select{width:100%;min-height:40px;padding:6px 8px;font-size:15px;border:1.5px solid var(--grey2);border-radius:4px;background:var(--bg)}
 .devt tr.bad-row input:first-child{border-color:var(--red);color:var(--red);font-weight:700}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:8px}.addrow label{margin:0}
 .addrow:last-of-type{grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:600px){.addrow{grid-template-columns:minmax(0,1fr)!important}}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:4px;border-left:6px solid var(--red);max-width:min(92vw,560px);z-index:20;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:4px;border-left:6px solid var(--acc);max-width:min(92vw,560px);z-index:20;font-size:15px}
 #toast:empty{display:none}
 #modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:30;padding:16px}
 #modal[hidden]{display:none}
-#modal .box{background:var(--bg);color:var(--ink);max-width:460px;width:100%;padding:22px;border-top:6px solid var(--red)}
+#modal .box{background:var(--bg);color:var(--ink);max-width:460px;width:100%;padding:22px;border-top:6px solid var(--acc)}
 #modal p{margin:0 0 16px}
 </style>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -191,7 +195,7 @@ const opt=(v,l,cur)=>`<option value="${h(v)}"${String(v)===String(cur)?' selecte
 const clone=o=>JSON.parse(JSON.stringify(o));
 const HOLDER=uid();
 
-const DEF={school:'Yeshivah Primary – Laptop bookings',
+const DEF={school:'YBR Laptop Bookings',
  campuses:[{id:'main',name:'Yeshivah Primary'}],
  years:{Primary:['Prep','Year 1','Year 2','Year 3','Year 4','Year 5','Year 6']},
  classes:{Prep:['PA','PB'],'Year 1':['1A','1B'],'Year 2':['2A','2B'],'Year 3':['3A','3B'],'Year 4':['4A','4B'],'Year 5':['5A','5B'],'Year 6':['6A','6B']},
@@ -343,9 +347,9 @@ function signIn(){
  <div class="set"><h2>ICT administrators</h2><p>Every booking across campuses, who has each trolley, devices, reports and booking settings.</p>
  ${S.canAdmin?'<button class="btn primary" data-act="as-admin">ICT admin sign in</button>':'<button class="btn" data-act="as-admin">ICT admin sign in</button><p class="note" id="noadmin" hidden>Your account isn’t on the ICT administrator list. An existing ICT administrator can add your school email under Booking settings.</p>'}</div></div>`}
 function render(){
- if(S.loaded&&!S.role){$('#nav').innerHTML='';$('#school').textContent=cfg().school||'Laptop bookings';whoLine();$('#main').innerHTML=S.demo?loginForm():signIn();if(S.demo)bindLogin();return}
+ if(S.loaded&&!S.role){$('#nav').innerHTML='';$('#school').textContent=cfg().school||'YBR Laptop Bookings';whoLine();$('#main').innerHTML=S.demo?loginForm():signIn();if(S.demo)bindLogin();return}
  nav();
- $('#school').textContent=cfg().school||'Laptop bookings';
+ $('#school').textContent=cfg().school||'YBR Laptop Bookings';
  whoLine();
  if(!S.loaded&&!S.demo){$('#main').innerHTML='<p class="mute">Loading bookings…</p>';return}
  const v=cur();$('#main').innerHTML=VIEWS[v].f();
@@ -364,8 +368,8 @@ setInterval(()=>{const v=cur();if(v==='availability'||v==='ict-today')changed()}
 function whoLine(){
  const w=$('#who');
  if(!S.loaded){w.textContent=S.me.name?S.me.name:'Connecting…';return}
- if(!S.role){w.textContent=S.demo?'Preview':'';return}
- w.innerHTML=`${S.demo?'Preview · ':''}${h(S.me.name||'Signed in')} · ${S.isICT?'ICT administrator':S.isAdmin?'Booking staff':'Teacher'} <button id="signout" class="so">Sign out</button>`;
+ if(!S.role){w.textContent='';return}
+ const rl=S.isICT?'ICT administrator':S.isAdmin?'Booking staff':'Teacher',nm=S.me.name||'';w.innerHTML=`${nm&&nm!==rl&&nm!=='Admin staff'?h(nm)+' · ':''}${rl} <button id="signout" class="so">Sign out</button>`;
  $('#signout').onclick=()=>{const was=S.role;setRole(null);if(S.demo){try{localStorage.removeItem('lb_demo_user')}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#'+Object.keys(LOGINS).find(k=>LOGINS[k].role===was));render();window.scrollTo(0,0);return}history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0)}}
 
 /* ---------- day timeline ---------- */
@@ -703,7 +707,7 @@ function vUsers(){
  const c=cfg(),rows=[...(c.admins||[]).map(e=>({e,r:'admin'})),...(c.staff||[]).filter(e=>!(c.admins||[]).includes(e)).map(e=>({e,r:'staff'}))];
  return `<h1>Users</h1><p class="note">Anyone on staff can sign in as a teacher with their school Microsoft account. Add people here to make them booking staff or ICT administrators.</p>
  ${rows.length?`<table class="stack devt"><thead><tr><th>School email</th><th>Access</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td>${h(x.e)}${x.e===S.me.id?' <span class="mute">(you)</span>':''}</td><td><select data-ue="${h(x.e)}" aria-label="Access">${opt('staff',ROLES.staff,x.r)}${opt('admin',ROLES.admin,x.r)}</select></td><td><button class="x" data-act="rmemail" data-e="${h(x.e)}" aria-label="Remove ${h(x.e)}">×</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No one added yet.</p>'}
- <h3 style="margin-top:22px">Add someone</h3><div class="addrow"><label>School email<input id="ne_e" type="email" placeholder="name@school.edu.au"></label><label>Access<select id="ne_r">${opt('staff',ROLES.staff,'staff')}${opt('admin',ROLES.admin,'')}</select></label><button class="btn primary" data-act="addemail">Add</button></div>`}
+ <h3 style="margin-top:22px">Add someone</h3><div class="addrow"><label>School email<input id="ne_e" type="email" placeholder="name@ybr.vic.edu.au"></label><label>Access<select id="ne_r">${opt('staff',ROLES.staff,'staff')}${opt('admin',ROLES.admin,'')}</select></label><button class="btn primary" data-act="addemail">Add</button></div>`}
 async function setEmailRole(email,role){const c=clone(cfg());email=String(email).trim().toLowerCase();
  c.admins=(c.admins||[]).filter(x=>x!==email);c.staff=(c.staff||[]).filter(x=>x!==email);
  if(role==='admin')c.admins.push(email);else if(role==='staff')c.staff.push(email);
@@ -892,7 +896,7 @@ $('#main').addEventListener('click',async e=>{
 
 /* ---------- demo data (only when the shared database isn't available) ---------- */
 function demo(){
- S.demo=true;S.canAdmin=false;S.canStaff=false;try{const dc=JSON.parse(localStorage.getItem('lb_demo_cfg')||'null');if(dc&&typeof dc==='object')S.cfg={...clone(DEF),...dc}}catch(e){}S.cfg.admins=['ict@school.example'];S.me={id:'u1',name:'Sam Nguyen'};S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'};
+ S.demo=true;S.canAdmin=false;S.canStaff=false;try{const dc=JSON.parse(localStorage.getItem('lb_demo_cfg')||'null');if(dc&&typeof dc==='object'){if(dc.school==='Yeshivah Primary – Laptop bookings')dc.school=DEF.school;S.cfg={...clone(DEF),...dc}}}catch(e){}S.cfg.admins=['ict@ybr.vic.edu.au'];S.me={id:'u1',name:'Sam Nguyen'};S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'};
  let saved=null;try{saved=JSON.parse(localStorage.getItem('lb_demo_data')||'null')}catch(e){}
  if(saved&&Array.isArray(saved.trolleys)&&Array.isArray(saved.bookings)){S.trolleys=saved.trolleys;S.bookings=saved.bookings;S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'}}else{
  const mk=(id,name,campus,section,n,loc,bad=[])=>({id,name,campus,section,status:'active',loc,laptops:Array.from({length:n},(_,i)=>({tag:id.toUpperCase()+'-'+pad(i+1),st:bad[i]||'ok'}))});
@@ -914,7 +918,7 @@ function demo(){
 function msPage(html){$('#nav').innerHTML='';whoLine();$('#main').innerHTML=html}
 function showMsSignIn(){
  $('#who').textContent='Not signed in';
- msPage(`<h1>Laptop bookings</h1><p style="max-width:60ch">Sign in with your school Microsoft account to check what’s free and book laptops.</p>
+ msPage(`<h1>YBR Laptop Bookings</h1><p style="max-width:60ch">Sign in with your school Microsoft account to check what’s free and book laptops.</p>
  <button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);
  $('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
 function showSetup(){
