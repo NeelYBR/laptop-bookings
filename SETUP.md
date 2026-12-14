@@ -24,7 +24,7 @@ If `config.js` is left empty, the app opens as a preview with sample data and us
 ## 1. Choose the SharePoint site
 
 1. Pick an existing site, or create a new one (for example **ICT** or **Laptop bookings**). Copy its address, for example `https://yeshivah.sharepoint.com/sites/ICT`.
-2. Give **all teaching staff Edit (Member) access** to the site. Teachers can't save booking requests without it. Adding an all-staff Microsoft 365 group as Members is easiest.
+2. Give **all teaching staff Edit (Member) access** to the site. Teachers can't save bookings without it. Adding an all-staff Microsoft 365 group as Members is easiest.
 
 ## 2. Create the website in Azure (free)
 
@@ -105,11 +105,9 @@ The app has three sign-ins:
 
 | Sign-in | Who | What they can do |
 |---|---|---|
-| **Teachers** | Anyone on staff | See availability, **request** laptops (once or repeating), follow their requests |
-| **Booking staff** | Emails added as Booking staff under **Users** | **Approve or decline** requests (with a reason), book laptops directly for anyone, see today's bookings and who has each trolley, all bookings |
+| **Teachers** | Anyone on staff | See availability, book laptops for their class (once or repeating), change or cancel their own bookings |
+| **Booking staff** | Emails added as Booking staff under **Users** | Book for any teacher, change or cancel any booking, see today's bookings and who has each trolley, all bookings |
 | **ICT administrators** | Emails added as ICT administrator under **Users** | Everything booking staff can do, plus Devices, Reports, Classes, Users and Booking settings |
-
-A request doesn't hold laptops until it's approved. Teachers and staff see waiting requests as dashed bars on the availability chart. When a request is approved, the app checks again that enough laptops are free.
 
 In the app, as ICT admin:
 
@@ -117,7 +115,7 @@ In the app, as ICT admin:
   - Check the period times.
   - Set the term dates.
 - **Classes**
-  - Add each year level's classes. Teachers must choose one when they request laptops.
+  - Add each year level's classes. Teachers must choose one when they book laptops.
 - **Users**
   - Add the booking staff and your other ICT staff by school email, and choose their access. Anyone not listed can only use Teacher sign in.
 - **Devices**
@@ -126,7 +124,7 @@ In the app, as ICT admin:
 
 ## 8. Give teachers the link
 
-Send teachers the website URL, or add it as a website tab in a staff Microsoft Teams channel. They sign in with their school account, choose **Teacher sign in**, and can see what's free and request laptops. Booking staff choose **Booking staff sign in** and find new requests under **Requests**. A number on that tab shows how many are waiting.
+Send teachers the website URL, or add it as a website tab in a staff Microsoft Teams channel. They sign in with their school account, choose **Teacher sign in**, and can see what's free and book laptops. Booking staff choose **Booking staff sign in**.
 
 ---
 

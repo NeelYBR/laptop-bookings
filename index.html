@@ -287,12 +287,13 @@ async function putItem(kind,obj){
  if(iid)await gx('PATCH',`${listPath(kind)}/${iid}/fields`,fields);
  else{const j=await gx('POST',listPath(kind),{fields});IDS[kind][id]=j.id}}
 async function delItem(kind,id){const iid=IDS[kind][id];if(iid){await gx('DELETE',`${listPath(kind)}/${iid}`);delete IDS[kind][id]}}
+function saveDemo(){if(!S.demo)return;try{localStorage.setItem('lb_demo_data',JSON.stringify({trolleys:S.trolleys,bookings:S.bookings}))}catch(e){}}
 const local=(arr,obj)=>{const i=S[arr].findIndex(x=>x.id===obj.id);if(i<0)S[arr].push(clean(obj));else S[arr][i]=clean(obj)};
 const store={
- async saveBooking(b){if(MS)await putItem('bookings',b);local('bookings',b);changed()},
- async delBooking(id){if(MS)await delItem('bookings',id);S.bookings=S.bookings.filter(b=>b.id!==id);changed()},
- async saveTrolley(t){if(MS)await putItem('devices',t);local('trolleys',t);changed()},
- async delTrolley(id){if(MS)await delItem('devices',id);S.trolleys=S.trolleys.filter(t=>t.id!==id);changed()},
+ async saveBooking(b){if(MS)await putItem('bookings',b);local('bookings',b);saveDemo();changed()},
+ async delBooking(id){if(MS)await delItem('bookings',id);S.bookings=S.bookings.filter(b=>b.id!==id);saveDemo();changed()},
+ async saveTrolley(t){if(MS)await putItem('devices',t);local('trolleys',t);saveDemo();changed()},
+ async delTrolley(id){if(MS)await delItem('devices',id);S.trolleys=S.trolleys.filter(t=>t.id!==id);saveDemo();changed()},
  async saveCfg(c){if(MS)await putItem('settings',{...c,id:'main'});else{try{localStorage.setItem('lb_demo_cfg',JSON.stringify(c))}catch(e){}}S.cfg=clean(c);S.cfgSaved=true;S.canAdmin=isAdminEmail(c);S.canStaff=isStaffEmail(c);changed()},
  async fresh(date){if(!MS)return S.bookings.filter(b=>b.date===date);return listItems('bookings',`fields/BookingDate eq '${date}'`)},
  async range(from,to){if(!MS)return S.bookings.filter(b=>b.date>=from&&b.date<=to);return listItems('bookings',`fields/BookingDate ge '${from}' and fields/BookingDate le '${to}'`)},
@@ -319,16 +320,15 @@ function setBanner(html){$('#banner').innerHTML=html?`<div class="wrap">${html}<
 
 const VIEWS={
  book:{t:'Book laptops',f:vBook,r:'tsa'},mine:{t:'My bookings',f:vMine,r:'tsa'},availability:{t:'Availability',f:vAvail,r:'tsa'},
- 'ict-requests':{t:'Requests',f:vRequests,r:'sa'},'ict-today':{t:'Today',f:vToday,r:'sa'},'ict-bookings':{t:'All bookings',f:vAll,r:'sa'},'ict-devices':{t:'Devices',f:vDevices,r:'a'},'ict-reports':{t:'Reports',f:vReports,r:'a'},'ict-classes':{t:'Classes',f:vClasses,r:'a'},'ict-users':{t:'Users',f:vUsers,r:'a'},'ict-setup':{t:'Booking settings',f:vSettings,r:'a'}};
+ 'ict-today':{t:'Today',f:vToday,r:'sa'},'ict-bookings':{t:'All bookings',f:vAll,r:'sa'},'ict-devices':{t:'Devices',f:vDevices,r:'a'},'ict-reports':{t:'Reports',f:vReports,r:'a'},'ict-classes':{t:'Classes',f:vClasses,r:'a'},'ict-users':{t:'Users',f:vUsers,r:'a'},'ict-setup':{t:'Booking settings',f:vSettings,r:'a'}};
 const RL={teacher:'t',staff:'s',admin:'a'};
 const allowed=k=>VIEWS[k]&&VIEWS[k].r.includes(RL[S.role]||'t');
-const label=k=>S.role==='teacher'&&k==='book'?'Request laptops':S.role==='teacher'&&k==='mine'?'My requests':VIEWS[k].t;
-function cur(){let v=location.hash.slice(1);if(typeof LOGINS!=='undefined'&&LOGINS[v])v='';if(!allowed(v))v=v?'book':S.role==='staff'?'ict-requests':S.role==='admin'?'ict-today':'book';return v}
+const label=k=>VIEWS[k].t;
+function cur(){let v=location.hash.slice(1);if(typeof LOGINS!=='undefined'&&LOGINS[v])v='';if(!allowed(v))v=v?'book':S.role==='staff'?'ict-today':S.role==='admin'?'ict-today':'book';return v}
 function nav(){
  const c=cur();let out='',sep=false;
- const reqN=S.bookings.filter(b=>b.status==='requested'&&b.date>=today()).length;
  for(const[k,v]of Object.entries(VIEWS)){if(!allowed(k))continue;if(!v.r.includes('t')&&!sep){out+='<span class="sep" aria-hidden="true"></span>';sep=true}
-  const n=k==='ict-requests'?reqN:0;
+  const n=0;
   out+=`<a href="#${k}"${k===c?' aria-current="page"':''}>${label(k)}${n?` <span class="badge">${n}</span>`:''}</a>`}
  $('#nav').innerHTML=out}
 function getRole(){try{return localStorage.getItem('lb_role')}catch(e){return null}}
@@ -337,8 +337,8 @@ function signIn(){
  const nm=S.me.name?h(S.me.name):'your school account';
  return `<h1>Sign in</h1><p class="note" style="margin-top:-6px">Signed in as ${nm}${S.demo?'':` (${h(S.me.id)})`}. Choose where you’re going.${S.demo?'':' <button class="linkbtn" data-act="mslogout">Use a different account</button>'}</p>
  <div class="cols" style="margin-top:20px">
- <div class="set"><h2>Teachers</h2><p>See which laptops are free, request them for your class, and follow your requests.</p><button class="btn primary" data-act="as-teacher">Teacher sign in</button></div>
- <div class="set"><h2>Booking staff</h2><p>Approve or decline teachers’ requests, book laptops directly, and see today’s bookings and who has each trolley.</p>
+ <div class="set"><h2>Teachers</h2><p>See which laptops are free, book them for your class, and change or cancel your bookings.</p><button class="btn primary" data-act="as-teacher">Teacher sign in</button></div>
+ <div class="set"><h2>Booking staff</h2><p>Book laptops for any teacher, change or cancel bookings, and see today’s bookings and who has each trolley.</p>
  ${S.canStaff?'<button class="btn primary" data-act="as-staff">Booking staff sign in</button>':'<button class="btn" data-act="as-staff">Booking staff sign in</button><p class="note" id="nostaff" hidden>Your account isn’t on the booking staff list. An ICT administrator can add your school email under Booking settings.</p>'}</div>
  <div class="set"><h2>ICT administrators</h2><p>Every booking across campuses, who has each trolley, devices, reports and booking settings.</p>
  ${S.canAdmin?'<button class="btn primary" data-act="as-admin">ICT admin sign in</button>':'<button class="btn" data-act="as-admin">ICT admin sign in</button><p class="note" id="noadmin" hidden>Your account isn’t on the ICT administrator list. An existing ICT administrator can add your school email under Booking settings.</p>'}</div></div>`}
@@ -376,11 +376,10 @@ function dayRows(campus,section,date,o={}){
  for(const sl of slots()){
   const m=sl.s,e=sl.e,a=avail(campus,section,date,m,e),bs=bookingsAt(campus,date,m,e,section);
   const cap=a.cap||1,sel=o.sel&&m<o.sel[1]&&e>o.sel[0];
-  const rq=S.bookings.filter(b=>b.status==='requested'&&b.date===date&&b.campus===campus&&toMin(b.start)<e&&toMin(b.end)>m);
   const segs=bs.map(b=>{const q=(b.alloc||[]).reduce((x,y)=>x+y.n,0);const w=Math.min(100,q/cap*100);
    return `<i style="width:${w.toFixed(2)}%" title="${h(b.year+' '+(b.cls||'')+' · '+nameOf(b)+' · '+q+' laptops, '+fmtT(b.start)+'–'+fmtT(b.end))}">${w>9?h(shortYear(b.year)+(b.cls?' '+b.cls:'')+' · '+q):''}</i>`}).join('');
   out+=`<button type="button" class="slot${po?' per':''}${a.free===0?' full':''}${sel?' sel':''}${isToday&&e<=n?' past':''}" data-t="${fromMin(m)}"${po?` data-p="${sl.p}"`:''} aria-label="${po?h(sl.n)+', ':''}${fmtT(m)}: ${a.free} of ${a.cap} free">
-  <span class="st">${po?`${h(sl.n)}<small>${fmtT(m)}–${fmtT(e)}</small>`:fmtT(m)+(pstart[m]&&!o.mini?`<small>${h(pstart[m])}</small>`:'')}</span><span class="bar">${segs}${rq.map(b=>{const w=Math.min(100,b.qty/cap*100);return `<i class="rq" style="width:${w.toFixed(2)}%" title="${h('Request waiting: '+b.year+' '+(b.cls||'')+' · '+b.qty+' laptops')}">${w>12?'Request · '+b.qty:''}</i>`}).join('')}</span><span class="fr"><b>${a.free}</b> free${rq.length&&!o.mini?`<small style="display:block;color:var(--mute);font-size:12px">${rq.length} request${rq.length>1?'s':''} waiting</small>`:''}</span></button>`}
+  <span class="st">${po?`${h(sl.n)}<small>${fmtT(m)}–${fmtT(e)}</small>`:fmtT(m)+(pstart[m]&&!o.mini?`<small>${h(pstart[m])}</small>`:'')}</span><span class="bar">${segs}</span><span class="fr"><b>${a.free}</b> free</span></button>`}
  return out}
 
 /* ---------- booking form ---------- */
@@ -419,7 +418,7 @@ function vBook(){
  const editing=!!F.id;
  return `<div class="grid2">
  <form id="bf" class="card" novalidate>
- <h1>${S.role==='teacher'?(editing?'Change request':'Request laptops'):(editing?'Change booking':'Book laptops')}</h1>${S.role==='teacher'&&!editing?'<p class="note" style="margin-top:-6px">Booking staff will approve your request. You’ll see the answer under My requests.</p>':''}
+ <h1>${editing?'Change booking':'Book laptops'}</h1>
  ${S.role==='teacher'?`<label>Your name <span class="red">*</span><input id="f_tname" value="${h(F.tname)}" autocomplete="name" required></label>`:''}
  ${S.isAdmin?`<label>Teacher <span class="mute">(leave blank to book as yourself)</span><input id="f_teacher" list="dl_t" autocomplete="off" value="${h(F.teacher)}" placeholder="Start typing a name"></label><datalist id="dl_t"></datalist>`:''}
  <div class="row">
@@ -467,7 +466,7 @@ function dyn(){
  const go=$('#f_go'),past=!S.isAdmin&&F.date<today();
  const missing=!F.cls||(S.role==='teacher'&&!F.tname);
  go.disabled=!ok||!F.qty||!good.length||past||missing;
- const RQ=S.role==='teacher';go.textContent=F.id?'Save changes':dates.length>1?`${RQ?'Request':'Book'} ${good.length} of ${dates.length} dates`:RQ?`Request ${F.qty||''} laptops`:`Book ${F.qty||''} laptops`;
+ go.textContent=F.id?'Save changes':dates.length>1?`Book ${good.length} of ${dates.length} dates`:`Book ${F.qty||''} laptops`;
  const a=res[0]&&res[0].a;let html='';
  if(!ok){html='<p class="empty">Choose a start and finish time to see what’s free.</p>'}
  else{
@@ -501,7 +500,7 @@ async function submitBooking(){
   try{const r=await store.lock(F.campus+'_'+d,async()=>{
     const list=await store.fresh(d);
     const a=avail(F.campus,F.section,d,toMin(s),toMin(e),F.id,list);
-    const isReq=S.role==='teacher'||(old&&old.status==='requested');
+    const isReq=false;
     const alloc=isReq?(a.free>=F.qty?[]:null):allocate(a.per,F.qty,F.section);if(!alloc)return false;
     const now=new Date().toISOString();
     const nb={...(old||{}),id:F.id||uid(),teacherId,teacherName,campus:F.campus,section:F.section,year:F.year,cls:F.cls,date:d,start:s,end:e,qty:F.qty,alloc,series,rec:old?old.rec||'none':F.rec,status:old?old.status:(isReq?'requested':'booked'),notes:F.notes,createdBy:old?old.createdBy:S.me.id,createdAt:old?old.createdAt:now,updatedAt:now};
@@ -511,8 +510,8 @@ async function submitBooking(){
    (r?ok:bad).push(d)}catch(x){bad.push(d);err=x&&x.message||''}}
  try{localStorage.setItem('lb_last',JSON.stringify({campus:F.campus,year:F.year,cls:F.cls,tname:F.tname||''}))}catch(x){}
  if(!ok.length){toast(err||'Those laptops were just taken by someone else. Please pick another time.');dyn();return}
- if(S.role==='teacher'&&!F.id)toast((ok.length===1?`Request sent for ${fmtD(ok[0])}.`:`${ok.length} requests sent.`)+(bad.length?` ${bad.length} skipped (not enough laptops free).`:'')+(ok.length>1?' Booking staff will approve them.':' Booking staff will approve it.'),7000);else toast(F.id?'Saved.':ok.length===1?`Booked ${F.qty} laptops for ${fmtD(ok[0])}, ${fmtT(s)}.`:`Booked ${ok.length} dates.`+(bad.length?` ${bad.length} skipped (not enough laptops): ${bad.map(fmtD).join(', ')}.`:''),7000);
- F=null;location.hash=S.isAdmin?(S.role==='staff'&&ok.length&&S.bookings.some(b=>b.status==='requested')?'ict-requests':'ict-bookings'):'mine';if(cur()==='book')render()}
+ toast(F.id?'Saved.':ok.length===1?`Booked ${F.qty} laptops for ${fmtD(ok[0])}, ${fmtT(s)}.`:`Booked ${ok.length} dates.`+(bad.length?` ${bad.length} skipped (not enough laptops): ${bad.map(fmtD).join(', ')}.`:''),7000);
+ F=null;location.hash=S.isAdmin?'ict-bookings':'mine';if(cur()==='book')render()}
 function editBooking(b){
  const c=cfg();const pi=(c.periods||[]).findIndex(p=>p.s===b.start),pj=(c.periods||[]).findIndex(p=>p.e===b.end);
  let mode='custom';if(b.start===c.dayStart&&b.end===c.dayEnd&&c.allowFull)mode='full';else if(pi>=0&&pj>=pi&&c.allowPeriods)mode='period';else if((c.durations||[]).includes(toMin(b.end)-toMin(b.start)))mode='dur';
@@ -536,14 +535,13 @@ function statusPill(b){
  if(b.status==='out')return '<span class="pill out">Collected</span>';
  if(b.date===today()&&toMin(b.start)<=n&&toMin(b.end)>n)return '<span class="pill now">Now</span>';
  if(b.date<today()||(b.date===today()&&toMin(b.end)<=n))return '<span class="pill returned">Finished</span>';
- return b.approvedAt?'<span class="pill">Approved</span>':'<span class="pill">Booked</span>'}
+ return '<span class="pill">Booked</span>'}
 function bookingTable(rows,{admin=false,actions=true}={}){
  if(!rows.length)return '<p class="empty">No bookings to show.</p>';
  return `<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Time</th>${admin?'<th>Teacher</th>':''}<th>Class</th>${oneCampus()?'':'<th>Campus</th>'}<th class="num">Laptops</th><th>Trolleys</th><th>Status</th>${actions?'<th></th>':''}</tr></thead><tbody>
- ${rows.map(b=>{const req=b.status==='requested',live=ACTIVE(b)||req,fut=b.date>today()||(b.date===today()&&toMin(b.end)>nowMin());
+ ${rows.map(b=>{const live=ACTIVE(b),fut=b.date>today()||(b.date===today()&&toMin(b.end)>nowMin());
   const acts=[];
-  if(admin&&req&&fut)acts.push(`<button class="btn sm primary" data-act="approve" data-id="${h(b.id)}">Approve</button>`,`<button class="btn sm ghost" data-act="decline" data-id="${h(b.id)}">Decline</button>`);
-  if(live&&(fut||admin)&&(S.isAdmin||req))acts.push(`<button class="btn sm ghost" data-act="edit" data-id="${h(b.id)}">Change</button>`);
+  if(live&&(fut||admin))acts.push(`<button class="btn sm ghost" data-act="edit" data-id="${h(b.id)}">Change</button>`);
   if(admin&&b.status==='booked'&&b.date<=today())acts.push(`<button class="btn sm" data-act="out" data-id="${h(b.id)}">Collected</button>`);
   if(admin&&b.status==='out')acts.push(`<button class="btn sm" data-act="ret" data-id="${h(b.id)}">Returned</button>`);
   if(live&&(fut||admin))acts.push(`<button class="btn sm ghost" data-act="cancel" data-id="${h(b.id)}">Cancel</button>`);
@@ -553,11 +551,7 @@ function bookingTable(rows,{admin=false,actions=true}={}){
 const byTime=(a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start);
 function vMine(){
  const all=S.bookings.filter(mine),t=today(),n=nowMin();
- const up=all.filter(b=>(ACTIVE(b)||b.status==='requested')&&(b.date>t||(b.date===t&&toMin(b.end)>n))).sort(byTime);
- if(S.role==='teacher'){const w=up.filter(b=>b.status==='requested'),ap=up.filter(b=>ACTIVE(b));
-  return `<h1>My requests</h1><div class="stats"><div class="${w.length?'hot':''}"><b>${w.length}</b><span>waiting for approval</span></div><div><b>${ap.length}</b><span>approved and coming up</span></div><div><b>${all.filter(b=>b.status==='declined'&&b.date>=t).length}</b><span>declined</span></div></div>
-  <div class="sec"><h2>Coming up</h2><a class="btn primary" href="#book">New request</a></div>${bookingTable(up)}
-  <div class="sec"><h2>Past, declined and cancelled</h2></div>${bookingTable(all.filter(b=>!up.includes(b)).sort(byTime).reverse().slice(0,40),{actions:false})}`}
+ const up=all.filter(b=>ACTIVE(b)&&(b.date>t||(b.date===t&&toMin(b.end)>n))).sort(byTime);
  const past=all.filter(b=>!up.includes(b)).sort(byTime).reverse().slice(0,40);
  const lap=up.reduce((a,b)=>a+b.qty,0);
  return `<h1>My bookings</h1>
@@ -565,38 +559,8 @@ function vMine(){
  <div class="sec"><h2>Coming up</h2><a class="btn primary" href="#book">New booking</a></div>${bookingTable(up)}
  <div class="sec"><h2>Past and cancelled</h2></div>${bookingTable(past,{actions:false})}`}
 
-/* ---------- booking staff: requests ---------- */
-function vRequests(){
- const reqs=S.bookings.filter(b=>b.status==='requested'&&b.date>=today()).sort(byTime);
- const recent=S.bookings.filter(b=>(b.status==='declined'||(b.approvedAt&&ACTIVE(b)))&&String(b.decidedAt||b.approvedAt||'')>=addDays(today(),-7)).sort((a,b)=>String(b.decidedAt||b.approvedAt).localeCompare(String(a.decidedAt||a.approvedAt))).slice(0,20);
- const seen=new Set();
- const rows=reqs.map(b=>{const a=avail(b.campus,b.section,b.date,toMin(b.start),toMin(b.end),b.id),fits=a.free>=b.qty;
-  const sib=b.series?reqs.filter(x=>x.series===b.series):[];const first=b.series&&!seen.has(b.series);if(b.series)seen.add(b.series);
-  return `<tr data-rid="${h(b.id)}"><td>${fmtD(b.date)}${b.series?' <span class="mute" title="Repeating request">↻</span>':''}</td><td>${h(periodName(b))}</td><td>${h(nameOf(b))}</td><td>${h(b.year)} ${h(b.cls||'')}${b.notes?`<br><span class="mute">${h(b.notes)}</span>`:''}</td><td class="num">${b.qty}</td>
-  <td class="num">${fits?a.free:`<b class="red">${a.free}</b>`}</td>
-  <td><div class="actions"><button class="btn sm primary" data-act="approve" data-id="${h(b.id)}"${fits?'':' disabled title="Not enough laptops free"'}>Approve</button><button class="btn sm ghost" data-act="decline" data-id="${h(b.id)}">Decline</button><button class="btn sm ghost" data-act="edit" data-id="${h(b.id)}">Change</button>
-  ${first&&sib.length>1?`<button class="btn sm" data-act="approveall" data-id="${h(b.id)}">Approve all ${sib.length}</button>`:''}</div>${fits?'':'<span class="note red">Not enough laptops free. Change it or decline.</span>'}</td></tr>`}).join('');
- return `<h1>Requests</h1>
- <div class="stats"><div class="${reqs.length?'hot':''}"><b>${reqs.length}</b><span>waiting for approval</span></div><div><b>${reqs.reduce((a,b)=>a+b.qty,0)}</b><span>laptops requested</span></div><div><b>${reqs.filter(b=>b.date<=addDays(today(),7)).length}</b><span>for the next 7 days</span></div></div>
- ${reqs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Time</th><th>Teacher</th><th>Class</th><th class="num">Asked for</th><th class="num">Free now</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="empty">No requests waiting. New ones from teachers appear here.</p>'}
- <div class="sec"><h2>Decided in the last week</h2></div>${bookingTable(recent,{admin:true,actions:false})}`}
 function periodName(b){const p=(cfg().periods||[]);const i=p.findIndex(x=>x.s===b.start),j=p.findIndex(x=>x.e===b.end);
  return i>=0&&j>=0?(i===j?p[i].n:p[i].n+' – '+p[j].n):fmtT(b.start)+'–'+fmtT(b.end)}
-async function approve(b,quiet){
- try{const r=await store.lock(b.campus+'_'+b.date,async()=>{
-   const list=await store.fresh(b.date);const curB=list.find(x=>x.id===b.id)||b;if(curB.status!=='requested')return 'gone';
-   const a=avail(b.campus,b.section,b.date,toMin(b.start),toMin(b.end),b.id,list);const alloc=allocate(a.per,b.qty,b.section);if(!alloc)return false;
-   const now=new Date().toISOString();const nb={...curB,status:'booked',alloc,approvedBy:S.me.id,approvedByName:S.me.name||'',approvedAt:now,decidedAt:now,updatedAt:now};
-   await store.saveBooking(nb);
-   if(MS&&!await stillFits(nb,b.start,b.end)){await store.saveBooking({...curB});return false}
-   return true});
-  if(!quiet)toast(r==='gone'?'Someone else has already dealt with this request.':r?`Approved: ${b.qty} laptops for ${nameOf(b)}, ${fmtD(b.date)}.`:'Not enough laptops are free for that time any more.');
-  return r===true}catch(e){if(!quiet)toast('Couldn’t approve: '+(e.message||'please try again'));return false}}
-async function decline(b){
- const v=await ask(`Decline ${nameOf(b)}’s request for ${b.qty} laptops on ${fmtD(b.date)} (${periodName(b)})?`,[{l:'Decline request',v:1,p:1},{l:'Go back',v:0}],'Reason for the teacher (optional)');
- if(!v)return;const now=new Date().toISOString();
- try{await store.saveBooking({...b,status:'declined',declineReason:ASKTEXT,decidedBy:S.me.id,decidedAt:now,updatedAt:now});toast('Request declined.')}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
-
 /* ---------- availability view ---------- */
 function vAvail(){
  const c=cfg(),A=V.avail;if(!A.date)A.date=nextDay();if(!A.campus||!c.campuses.some(x=>x.id===A.campus))A.campus=c.campuses[0]&&c.campuses[0].id;
@@ -646,7 +610,7 @@ function vAll(){const A=V.all,c=cfg();const rows=allRows();
   <label${oneCampus()?' hidden':''}>Campus<select id="l_campus">${opt('','All campuses',A.campus)}${c.campuses.map(x=>opt(x.id,x.name,A.campus)).join('')}</select></label>
   <label${Object.keys(c.years).length<2?' hidden':''}>Section<select id="l_sec">${opt('','Primary and Secondary',A.sec)}${Object.keys(c.years).map(k=>opt(k,k,A.sec)).join('')}</select></label>
   <label>Year level<select id="l_year">${opt('','All',A.year)}${allYears().map(y=>opt(y,y,A.year)).join('')}</select></label>
-  <label>Status<select id="l_status">${[['live','Booked or collected'],['requested','Waiting for approval'],['returned','Returned'],['declined','Declined'],['cancelled','Cancelled'],['all','Everything']].map(([k,l])=>opt(k,l,A.status)).join('')}</select></label>
+  <label>Status<select id="l_status">${[['live','Booked or collected'],['returned','Returned'],['cancelled','Cancelled'],['all','Everything']].map(([k,l])=>opt(k,l,A.status)).join('')}</select></label>
   <label>Search<input id="l_q" type="search" value="${h(A.q)}" placeholder="Teacher, class, notes"></label>
  </div>
  <div class="actions" style="margin-bottom:14px"><button class="btn sm ghost" data-act="rng" data-r="up">Upcoming</button><button class="btn sm ghost" data-act="rng" data-r="today">Today</button><button class="btn sm ghost" data-act="rng" data-r="week">This week</button><button class="btn sm ghost" data-act="rng" data-r="past">Last 30 days</button><button class="btn sm ghost" data-act="rng" data-r="term">This term</button></div>
@@ -703,8 +667,8 @@ function demoUsers(){let x=null;try{x=JSON.parse(localStorage.getItem('lb_demo_u
  if(!x.some(y=>y.role==='admin'))x.push(clone(DEMO_USERS[2]));return x}
 function saveDemoUsers(list){S.users=list;try{localStorage.setItem('lb_demo_users',JSON.stringify(list))}catch(e){}}
 function demoLogin(u){S.me={id:u.u,name:u.name||u.u};S.canAdmin=u.role==='admin';S.canStaff=u.role!=='teacher';setRole(u.role);try{localStorage.setItem('lb_demo_user',u.u)}catch(e){}}
-const LOGINS={'teacher-login':{role:'teacher',t:'Teachers',d:'Check availability and request laptops for your class.'},
- 'staff-login':{role:'staff',t:'Booking staff',d:'Approve teachers’ requests, book laptops and see who has each trolley.'},
+const LOGINS={'teacher-login':{role:'teacher',t:'Teachers',d:'Check availability and book laptops for your class.'},
+ 'staff-login':{role:'staff',t:'Booking staff',d:'Book laptops for any teacher and see who has each trolley.'},
  'ict-login':{role:'admin',t:'ICT administrators',d:'Devices, classes, reports, users and booking settings.'}};
 function loginForm(){
  const k=location.hash.slice(1),L=LOGINS[k];
@@ -724,7 +688,7 @@ function bindLogin(){const f=$('#lf');if(!f)return;$('#l_u').focus();$('#l_show'
   const hit=[...S.users,...DEMO_USERS].find(x=>nz(x.u)===u&&nz(x.p)===pw);
   const err=$('#l_err');
   if(!hit){err.textContent='That username and password don’t match.';err.hidden=false;$('#l_p').select();return}
-  demoLogin(hit);location.hash=hit.role==='staff'?'ict-requests':hit.role==='admin'?'ict-today':'book';render()})}
+  demoLogin(hit);location.hash=hit.role==='staff'?'ict-today':hit.role==='admin'?'ict-today':'book';render()})}
 function vUsers(){
  if(S.demo){const L=S.users;
   return `<h1>Users</h1><p class="note">Everyone who can sign in, and what they can do. Changes save as you make them.</p>
@@ -754,7 +718,7 @@ function userEdit(el){const L=clone(S.users),i=+el.dataset.u,f=el.dataset.uf;let
 
 /* ---------- ICT: classes ---------- */
 function vClasses(){const c=cfg().classes||{};
- return `<h1>Classes</h1><p class="note">Teachers pick their class from this list when they request laptops. Changes save straight away. Year levels are set in Booking settings.</p>
+ return `<h1>Classes</h1><p class="note">Teachers pick their class from this list when they book laptops. Changes save straight away. Year levels are set in Booking settings.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Year level</th><th>Classes</th><th>Add a class</th></tr></thead><tbody>
  ${allYears().map(y=>`<tr><td><b>${h(y)}</b></td><td><div class="chips">${(c[y]||[]).map(k=>`<span class="chip">${h(k)}<button data-act="rmcls" data-y="${h(y)}" data-c="${h(k)}" aria-label="Remove ${h(k)}">×</button></span>`).join('')||'<span class="mute">None yet</span>'}</div></td>
  <td><div class="addrow" style="grid-template-columns:minmax(0,1fr) auto;margin:0"><input data-ny="${h(y)}" placeholder="e.g. ${h(y==='Prep'?'PC':y.replace('Year ','')+'C')}" aria-label="New class for ${h(y)}"><button class="btn sm" data-act="addcls" data-y="${h(y)}">Add</button></div></td></tr>`).join('')}
@@ -877,9 +841,6 @@ $('#main').addEventListener('click',async e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
  const bk=b.dataset.id?S.bookings.find(x=>x.id===b.dataset.id)||(V.all.rows||[]).find(x=>x.id===b.dataset.id):null;
  if(act==='edit'&&bk)return editBooking(bk);
- if(act==='approve'&&bk){b.disabled=true;await approve(bk);return}
- if(act==='decline'&&bk)return decline(bk);
- if(act==='approveall'&&bk){const sib=S.bookings.filter(x=>x.series===bk.series&&x.status==='requested'&&x.date>=today()).sort(byTime);b.disabled=true;let n=0;for(const x of sib)if(await approve(x,true))n++;toast(`Approved ${n} of ${sib.length} dates.`+(n<sib.length?' The rest didn’t have enough laptops free.':''),6000);return}
  if(act==='cancel'&&bk)return cancelBooking(bk);
  if(act==='out'&&bk)return setStatus(bk,'out');
  if(act==='ret'&&bk)return setStatus(bk,'returned');
@@ -888,7 +849,7 @@ $('#main').addEventListener('click',async e=>{
  if(act==='new'){F=newForm();location.hash='book';return}
  if(act==='mslogout'){if(MS)MS.pca.logoutRedirect({account:MS.account});return}
  if(act==='as-teacher'){setRole('teacher');location.hash='book';render();return}
- if(act==='as-staff'){if(!S.canStaff){const n=$('#nostaff');if(n)n.hidden=false;return}setRole('staff');location.hash='ict-requests';render();return}
+ if(act==='as-staff'){if(!S.canStaff){const n=$('#nostaff');if(n)n.hidden=false;return}setRole('staff');location.hash='ict-today';render();return}
  if(act==='as-admin'){if(!S.canAdmin){const n=$('#noadmin');if(n)n.hidden=false;return}setRole('admin');location.hash='ict-today';render();return}
  if(act==='dprev'||act==='dnext'){V.avail.date=addDays(V.avail.date,act==='dprev'?-1:1);return render()}
  if(act==='rng'){const A=V.all,t=today(),r=b.dataset.r;
@@ -931,6 +892,8 @@ $('#main').addEventListener('click',async e=>{
 /* ---------- demo data (only when the shared database isn't available) ---------- */
 function demo(){
  S.demo=true;S.canAdmin=false;S.canStaff=false;try{const dc=JSON.parse(localStorage.getItem('lb_demo_cfg')||'null');if(dc&&typeof dc==='object')S.cfg={...clone(DEF),...dc}}catch(e){}S.cfg.admins=['ict@school.example'];S.me={id:'u1',name:'Sam Nguyen'};S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'};
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('lb_demo_data')||'null')}catch(e){}
+ if(saved&&Array.isArray(saved.trolleys)&&Array.isArray(saved.bookings)){S.trolleys=saved.trolleys;S.bookings=saved.bookings;S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'}}else{
  const mk=(id,name,campus,section,n,loc,bad=[])=>({id,name,campus,section,status:'active',loc,laptops:Array.from({length:n},(_,i)=>({tag:id.toUpperCase()+'-'+pad(i+1),st:bad[i]||'ok'}))});
  S.trolleys=[mk('ma','Trolley A','main','Shared',30,'Library'),mk('mb','Trolley B','main','Shared',30,'Junior building'),mk('mc','Trolley C','main','Shared',40,'Senior building'),
   ];S.trolleys[2].laptops[6].st='damaged';
@@ -943,9 +906,9 @@ function demo(){
  add('u3','main','Year 2','2A',addDays(d0,-3),'10:00','11:00',28,{status:'returned'});add('u2','main','Year 4','4B',addDays(d0,-4),'09:00','10:00',22,{status:'returned'});
  add('u1','main','Year 6','6A',addDays(d0,-7),'12:30','13:30',20,{status:'returned'});
  const n=nowMin();S.bookings.forEach(b=>{if(b.date===today()&&toMin(b.start)<=n&&toMin(b.end)>n)b.status='out'});
- add('u4','main','Year 3','3B',d1,'11:30','12:30',25,{status:'requested'});add('u2','main','Year 1','1A',addDays(d1,1),'09:00','10:00',20,{status:'requested'});
- S.bookings.filter(b=>b.status==='requested').forEach(b=>b.alloc=[]);
- setBanner('<p><b>Preview.</b> Sample data: bookings aren’t saved and reset when you reload.</p>');
+ saveDemo()}
+ setBanner('<p><b>Preview.</b> Changes are saved in this browser only. <button class="linkbtn" id="resetdemo">Start again with sample data</button></p>');
+ $('#resetdemo').onclick=async()=>{if(!await ask('Clear all your preview changes (devices, bookings, classes, settings and users) and start again with sample data?',[{l:'Start again',v:1,p:1},{l:'Cancel',v:0}]))return;try{['lb_demo_data','lb_demo_cfg','lb_demo_users','lb_demo_user','lb_last'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.hash='';location.reload()};
  S.users=demoUsers();S.loaded=true;let lu=null;try{lu=localStorage.getItem('lb_demo_user')}catch(e){}const hit=lu&&S.users.find(x=>x.u===lu);const lk=LOGINS[location.hash.slice(1)];if(hit&&(!lk||lk.role===hit.role))demoLogin(hit);render()}
 
 /* ---------- start: Microsoft sign-in, then SharePoint ---------- */
@@ -956,7 +919,7 @@ function showMsSignIn(){
  <button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);
  $('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
 function showSetup(){
- msPage(`<h1>First-time setup</h1><p style="max-width:66ch">The booking lists aren’t in the SharePoint site yet. An ICT administrator who can manage that site should create them once. This adds four lists to <b>${h(CONF.siteUrl)}</b>: ${Object.values(LISTS).map(h).join(', ')}. You’ll become the first ICT administrator.</p>
+ msPage(`<h1>First-time setup</h1><p style="max-width:66ch">The booking lists aren’t in the SharePoint site yet. An ICT administrator who can manage that site should create them once. This adds three lists to <b>${h(CONF.siteUrl)}</b>: ${Object.values(LISTS).map(h).join(', ')}. You’ll become the first ICT administrator.</p>
  <button class="btn primary" id="mksetup">Create the booking lists</button><p class="note">Teachers who see this page should ask ICT to finish setting up the booking system.</p>`);
  $('#mksetup').onclick=setupLists}
 async function setupLists(){
