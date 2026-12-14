@@ -420,7 +420,7 @@ function vBook(){
  <form id="bf" class="card" novalidate>
  <h1>${editing?'Change booking':'Book laptops'}</h1>
  ${S.role==='teacher'?`<label>Your name <span class="red">*</span><input id="f_tname" value="${h(F.tname)}" autocomplete="name" required></label>`:''}
- ${S.isAdmin?`<label>Teacher <span class="mute">(leave blank to book as yourself)</span><input id="f_teacher" list="dl_t" autocomplete="off" value="${h(F.teacher)}" placeholder="Start typing a name"></label><datalist id="dl_t"></datalist>`:''}
+ ${S.isAdmin?`<label>Teacher’s name <span class="red">*</span><input id="f_teacher" list="dl_t" autocomplete="off" value="${h(F.teacher)}" placeholder="Start typing a name" required></label><datalist id="dl_t"></datalist>`:''}
  <div class="row">
   <label${oneCampus()?' hidden':''}>Campus<select id="f_campus">${c.campuses.map(x=>opt(x.id,x.name,F.campus)).join('')}</select></label>
   <label>Date<input type="date" id="f_date" value="${h(F.date)}"${S.isAdmin?'':` min="${today()}" max="${addDays(today(),+c.aheadDays||180)}"`}></label>
@@ -464,7 +464,8 @@ function dyn(){
  let res=[];if(ok)res=dates.map(d=>({d,a:avail(F.campus,F.section,d,S0,E0,F.id)}));
  const good=res.filter(r=>r.a.free>=F.qty&&F.qty>0);
  const go=$('#f_go'),past=!S.isAdmin&&F.date<today();
- const missing=!F.cls||(S.role==='teacher'&&!F.tname);
+ const needName=(S.role==='teacher'&&!F.tname)||(S.isAdmin&&!F.teacher);
+ const missing=!F.cls||needName;
  go.disabled=!ok||!F.qty||!good.length||past||missing;
  go.textContent=F.id?'Save changes':dates.length>1?`Book ${good.length} of ${dates.length} dates`:`Book ${F.qty||''} laptops`;
  const a=res[0]&&res[0].a;let html='';
@@ -473,7 +474,7 @@ function dyn(){
   const enough=a.free>=F.qty;
   html=`<p class="kick">${h(campName(F.campus))}${Object.keys(cfg().years).length>1?' · '+h(F.section):''} · ${fmtDL(F.date)}</p>
   <div class="big"><b class="${enough?'':'red'}">${a.free}</b><span>of ${a.cap} laptops free<br>${fmtT(s)} – ${fmtT(e)}</span></div>
-  ${missing?`<p class="bad">${S.role==='teacher'&&!F.tname?'Enter your name':'Choose your class'}${S.role==='teacher'&&!F.tname&&!F.cls?' and class':''} to continue.</p>`:''}
+  ${missing?`<p class="bad">${needName?(S.isAdmin?'Enter the teacher’s name':'Enter your name'):'Choose the class'}${needName&&!F.cls?' and class':''} to continue.</p>`:''}
   ${past?'<p class="bad">That date has passed.</p>':!F.qty?'<p class="bad">Enter how many laptops you need.</p>':enough?`<p class="good">${F.qty} laptops are available for this time.</p>`:`<p class="bad">Only ${a.free} laptops are free for the whole of this time. Pick a time with more free, or ask for fewer.</p>`}
   ${a.cap<a.total?`<p class="note">${a.total-a.cap} ${a.total-a.cap===1?'laptop is':'laptops are'} out of service.</p>`:''}`;
   if(dates.length>1){
@@ -488,7 +489,7 @@ async function submitBooking(){
  readForm();const{s,e}=times();
  if(!(toMin(e)>toMin(s)))return toast('The finish time needs to be after the start time.');
  if(!F.qty)return toast('Enter how many laptops you need.');
- if(!F.cls)return toast('Choose a class.');if(S.role==='teacher'&&!F.tname)return toast('Enter your name.');
+ if(S.isAdmin&&!F.teacher)return toast('Enter the teacher’s name.');if(!F.cls)return toast('Choose a class.');if(S.role==='teacher'&&!F.tname)return toast('Enter your name.');
  const old=F.id?S.bookings.find(b=>b.id===F.id):null;
  let teacherId=S.me.id,teacherName=(S.role==='teacher'&&F.tname)||S.me.name||'';
  if(S.isAdmin&&F.teacher){if(S.hits[F.teacher]){teacherId=S.hits[F.teacher];teacherName=F.teacher}else if(/^\S+@\S+$/.test(F.teacher)){teacherId=F.teacher.toLowerCase();teacherName=F.teacher}else if(old&&F.teacher===nameOf(old)){teacherId=old.teacherId||null;teacherName=old.teacherName||''}else{teacherId=null;teacherName=F.teacher}}
@@ -907,8 +908,6 @@ function demo(){
  add('u1','main','Year 6','6A',addDays(d0,-7),'12:30','13:30',20,{status:'returned'});
  const n=nowMin();S.bookings.forEach(b=>{if(b.date===today()&&toMin(b.start)<=n&&toMin(b.end)>n)b.status='out'});
  saveDemo()}
- setBanner('<p><b>Preview.</b> Changes are saved in this browser only. <button class="linkbtn" id="resetdemo">Start again with sample data</button></p>');
- $('#resetdemo').onclick=async()=>{if(!await ask('Clear all your preview changes (devices, bookings, classes, settings and users) and start again with sample data?',[{l:'Start again',v:1,p:1},{l:'Cancel',v:0}]))return;try{['lb_demo_data','lb_demo_cfg','lb_demo_users','lb_demo_user','lb_last'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.hash='';location.reload()};
  S.users=demoUsers();S.loaded=true;let lu=null;try{lu=localStorage.getItem('lb_demo_user')}catch(e){}const hit=lu&&S.users.find(x=>x.u===lu);const lk=LOGINS[location.hash.slice(1)];if(hit&&(!lk||lk.role===hit.role))demoLogin(hit);render()}
 
 /* ---------- start: Microsoft sign-in, then SharePoint ---------- */

@@ -106,7 +106,7 @@ The app has three sign-ins:
 | Sign-in | Who | What they can do |
 |---|---|---|
 | **Teachers** | Anyone on staff | See availability, book laptops for their class (once or repeating), change or cancel their own bookings |
-| **Booking staff** | Emails added as Booking staff under **Users** | Book for any teacher, change or cancel any booking, see today's bookings and who has each trolley, all bookings |
+| **Booking staff** | Emails added as Booking staff under **Users** | Book for any teacher (teacher's name required), change or cancel any booking, see today's bookings and who has each trolley, all bookings |
 | **ICT administrators** | Emails added as ICT administrator under **Users** | Everything booking staff can do, plus Devices, Reports, Classes, Users and Booking settings |
 
 In the app, as ICT admin:
