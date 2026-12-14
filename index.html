@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laptop bookings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#5f5f5f,#a3a3a3);--grey:light-dark(#ececec,#232323);--grey2:light-dark(#cfcfcf,#3a3a3a);--red:light-dark(#e4002b,#ff3355);--card:light-dark(#fff,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0 0 .5em}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px}h3{font-size:18px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+pre,.scroll{overflow-x:auto}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--grey2)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.top{background:#111;color:#fff;border-bottom:6px solid var(--red)}
+.topin{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-top:18px}
+.brand b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1}
+.brand span{display:block;color:#bbb;font-size:14px;margin:6px 0 12px}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+.pick{display:block;color:inherit;text-decoration:none;border-top:4px solid var(--ink)}.pick:hover h2{color:var(--red)}.pick .btn{pointer-events:none}
+.back{color:var(--mute);text-decoration:none;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--ink);border-radius:20px;padding:2px 4px 2px 12px;font-weight:700}
+.chip button{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;min-width:28px;min-height:28px;border-radius:50%;color:inherit}.chip button:hover{background:var(--grey)}
+.brand .so{background:none;border:1px solid #666;border-radius:4px;padding:3px 10px;color:#fff;cursor:pointer;margin-left:6px;font-size:13px;min-height:30px}
+.brand select{background:#222;border:1px solid #555;border-radius:4px;padding:2px 6px;color:#fff}
+nav{display:flex;gap:2px;align-self:flex-end}
+nav a{flex:none;color:#ddd;text-decoration:none;padding:12px 14px;font-weight:600;font-size:15px;border-radius:4px 4px 0 0}
+nav a:hover{color:#fff;background:#222}nav a[aria-current]{background:var(--red);color:#fff}
+nav .badge{display:inline-block;background:#fff;color:#111;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+nav .sep{flex:none;width:1px;background:#444;margin:10px 8px}
+#banner:not(:empty){background:var(--grey);padding:10px 0;font-size:15px}
+#banner p{margin:0}
+</style>
+<header class="top"><div class="wrap topin">
+<div class="brand"><b id="school">Laptop bookings</b><span id="who">Signing in…</span></div>
+<nav id="nav" class="scroll" aria-label="Sections"></nav>
+</div></header>
+<div id="banner"></div>
+
+<style>
+main.wrap{padding-top:28px;padding-bottom:80px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{border-top:4px solid var(--ink);padding-top:16px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}
+label input,label select,label textarea{display:block;width:100%;margin-top:5px;font-size:16px;font-weight:400;padding:10px 11px;border:1.5px solid var(--grey2);border-radius:4px;background:var(--bg);min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);vertical-align:middle;margin:0 8px 0 0}
+.chk{display:flex;align-items:center;font-weight:500}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 14px}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{margin:0;font-weight:500}.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--grey2);border-radius:4px;cursor:pointer}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);background:transparent;border-radius:4px;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:14px;font-weight:600}
+.btn.ghost{border-color:var(--grey2)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.when{font-weight:700;margin:-4px 0 14px}
+.note,.mute{color:var(--mute);font-size:14px}
+.red{color:var(--red)}
+.bad{border-left:4px solid var(--red);padding:6px 12px;margin:10px 0;font-weight:600}
+.good{border-left:4px solid var(--ink);padding:6px 12px;margin:10px 0}
+.big{display:flex;align-items:flex-end;gap:16px;margin:6px 0 10px}
+.big b{font-stretch:112%;font-weight:800;font-size:clamp(72px,11vw,120px);line-height:.85;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big span{font-size:17px;line-height:1.3;padding-bottom:6px}
+.kick{font-size:14px;color:var(--mute);margin:0 0 4px}
+</style>
+<main id="main" class="wrap"><p class="mute">Loading bookings…</p></main>
+
+<style>
+.day{display:grid;gap:2px}
+.slot{display:grid;grid-template-columns:5.6em minmax(0,1fr) 5.2em;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:3px 0;cursor:pointer;border-radius:3px}
+.slot:hover .bar{outline:2px solid var(--ink)}
+.slot .st{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;white-space:nowrap}
+.slot .st small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.bar{display:flex;height:30px;background:var(--grey);border-radius:2px;overflow:hidden}
+.bar i{display:flex;align-items:center;padding:0 6px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#111;border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
+:root:not([data-theme=light]) .bar i{background:light-dark(#111,#d9d9d9);color:light-dark(#fff,#111)}
+.bar i:nth-child(even){background:#555}
+.bar i.rq,:root:not([data-theme=light]) .bar i.rq{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--grey2) 6px 12px);color:var(--ink);border:1.5px dashed var(--mute)}
+.slot .fr{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.slot .fr b{font-size:20px;font-weight:800}
+.slot.full .fr b{color:var(--red)}.slot.full .bar{background:var(--red)}
+.slot.sel .bar{box-shadow:inset 0 0 0 3px var(--red)}
+.slot.sel .st{color:var(--red)}
+.slot.past{opacity:.45}
+.mini .slot{grid-template-columns:4.6em minmax(0,1fr) 4.4em}.mini .bar{height:22px}
+.slot.per,.mini .slot.per{grid-template-columns:8.5em minmax(0,1fr) 5.2em;padding:6px 0}.slot.per .bar{height:40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:4px solid var(--ink);margin-bottom:26px}
+.stats div{padding:12px 16px 14px 0;border-bottom:1px solid var(--grey2)}
+.stats b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(44px,6vw,68px);line-height:.95;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--mute)}
+.stats .hot b{color:var(--red)}
+.filters{display:flex;flex-wrap:wrap;gap:0 12px;align-items:flex-end;margin-bottom:12px}
+.filters label{flex:1 1 140px;max-width:220px}
+.dnav{display:flex;gap:6px;align-items:flex-end}.dnav label{flex:1}
+.dnav .btn{margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0}
+td{border-bottom:1px solid var(--grey2);padding:9px 10px 9px 0;vertical-align:top}
+td .actions{margin:0;gap:6px}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;border:1.5px solid currentColor;white-space:nowrap}
+.pill.out,.pill.now{background:var(--red);border-color:var(--red);color:#fff}
+.pill.cancelled{color:var(--mute);text-decoration:line-through}
+.pill.returned{color:var(--mute)}
+.pill.req{border-style:dashed}
+tr.cx td{color:var(--mute)}
+.sec{margin:34px 0 10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h2{margin:0}
+.empty{padding:22px 0;color:var(--mute)}
+</style>
+
+<style>
+.tro{border-top:4px solid var(--ink);padding:14px 0 22px}
+.tro.off{border-top-color:var(--red)}
+.tro .row{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.lap{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:8px 0 12px}
+.lt{margin:0;border:1.5px solid var(--grey2);border-radius:4px;padding:6px 8px;font-size:13px}
+.lt span{display:block;font-weight:700;font-variant-numeric:tabular-nums}
+.lt select{min-height:32px;padding:3px 4px;font-size:13px;margin-top:3px;border:0;background:var(--grey)}
+.lt.damaged,.lt.maintenance,.lt.unavailable{border-color:var(--red)}
+.lt.damaged span,.lt.maintenance span,.lt.unavailable span{color:var(--red)}
+.hb{display:grid;grid-template-columns:minmax(6em,10em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.hb .t{height:22px;background:var(--grey);border-radius:2px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--ink)}
+.hb .t i.r{background:var(--red)}
+.hb b{font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px}
+.set{border-top:4px solid var(--ink);padding-top:14px;margin-bottom:30px}
+.set .r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:6px}
+.set .r label{margin:0}
+.set .r2{grid-template-columns:minmax(0,1fr) auto}
+.x{min-height:44px;min-width:44px;border:1.5px solid var(--grey2);background:none;border-radius:4px;cursor:pointer;font-size:18px}
+.dv{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:800px){.dv{grid-template-columns:minmax(0,1fr)}.tlist{display:flex;overflow-x:auto;gap:6px}.tl{flex:none;width:200px}}
+.tlist{display:grid;gap:6px;border-top:4px solid var(--ink);padding-top:14px}
+.tl{text-align:left;background:none;border:1.5px solid var(--grey2);border-radius:4px;padding:10px 12px;cursor:pointer;min-height:44px}
+.tl b{display:block;font-size:16px}.tl span{display:block;font-size:13px;color:var(--mute)}
+.tl.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tl.on span{color:inherit;opacity:.8}
+.tl.off{border-color:var(--red)}.tl.add b{color:var(--red)}.tl.on.add b{color:inherit}
+.devt input,.devt select,td>input,td>select{width:100%;min-height:40px;padding:6px 8px;font-size:15px;border:1.5px solid var(--grey2);border-radius:4px;background:var(--bg)}
+.devt tr.bad-row input:first-child{border-color:var(--red);color:var(--red);font-weight:700}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:8px}.addrow label{margin:0}
+.addrow:last-of-type{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:600px){.addrow{grid-template-columns:minmax(0,1fr)!important}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:4px;border-left:6px solid var(--red);max-width:min(92vw,560px);z-index:20;font-size:15px}
+#toast:empty{display:none}
+#modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:30;padding:16px}
+#modal[hidden]{display:none}
+#modal .box{background:var(--bg);color:var(--ink);max-width:460px;width:100%;padding:22px;border-top:6px solid var(--red)}
+#modal p{margin:0 0 16px}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script><script src="msal-browser.min.js"></script>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><p id="mtext"></p><textarea id="mtxt" rows="3" hidden style="width:100%;margin:0 0 14px;padding:10px;font:inherit;font-size:16px;border:1.5px solid var(--grey2);border-radius:4px;background:var(--bg);color:var(--ink)"></textarea><div class="actions" id="mbtns"></div></div></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const toMin=t=>{if(!t)return NaN;const[a,b]=String(t).split(':').map(Number);return a*60+b};
+const fromMin=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const dow=s=>parse(s).getDay();
+const today=()=>ymd(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const fmtT=t=>{const m=typeof t==='number'?t:toMin(t);if(isNaN(m))return '';const H=Math.floor(m/60),M=m%60;return (H%12||12)+(M?':'+pad(M):'')+(H<12?' am':' pm')};
+const fmtD=s=>parse(s).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+const fmtDL=s=>parse(s).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+const durLabel=m=>m%60===0?(m/60)+(m===60?' hour':' hours'):m>60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min';
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const opt=(v,l,cur)=>`<option value="${h(v)}"${String(v)===String(cur)?' selected':''}>${h(l)}</option>`;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const HOLDER=uid();
+
+const DEF={school:'Yeshivah Primary – Laptop bookings',
+ campuses:[{id:'main',name:'Yeshivah Primary'}],
+ years:{Primary:['Prep','Year 1','Year 2','Year 3','Year 4','Year 5','Year 6']},
+ classes:{Prep:['PA','PB'],'Year 1':['1A','1B'],'Year 2':['2A','2B'],'Year 3':['3A','3B'],'Year 4':['4A','4B'],'Year 5':['5A','5B'],'Year 6':['6A','6B']},
+ dayStart:'08:30',dayEnd:'15:30',slot:30,durations:[],
+ allowPeriods:true,allowCustom:false,allowFull:false,aheadDays:180,
+ periods:[{n:'Period 1',s:'09:00',e:'10:00'},{n:'Period 2',s:'10:00',e:'11:00'},{n:'Period 3',s:'11:30',e:'12:30'},{n:'Period 4',s:'12:30',e:'13:30'},{n:'Period 5',s:'14:15',e:'15:15'}],
+ terms:[{n:'Term 4 2026',s:'2026-10-05',e:'2026-12-18'},{n:'Term 1 2027',s:'2027-01-28',e:'2027-04-01'},{n:'Term 2 2027',s:'2027-04-19',e:'2027-06-25'},{n:'Term 3 2027',s:'2027-07-13',e:'2027-09-17'},{n:'Term 4 2027',s:'2027-10-05',e:'2027-12-17'}]};
+const STATUSES={ok:'Ready',damaged:'Damaged',maintenance:'Maintenance',unavailable:'Unavailable'};
+const ISSUE_TYPES=['Won’t turn on','Screen or keyboard damage','Charging or battery','Wi-Fi or internet','Login or software','Missing','Other'];
+const ISTAT={open:'New',progress:'Being fixed',fixed:'Fixed'};
+const TSTAT={active:'In service',maintenance:'Under maintenance',unavailable:'Unavailable'};
+
+/* ---------- state ---------- */
+const S={cfg:clone(DEF),cfgSaved:false,trolleys:[],bookings:[],issues:[],me:{id:null,name:''},isAdmin:false,isICT:false,canAdmin:false,canStaff:false,role:null,canWrite:true,demo:false,loaded:false,names:{},hits:{},pending:false};
+let DB=null,U=null,F=null,CUTOFF=addDays(today(),-120);
+const V={avail:{date:null,campus:null,sec:''},all:{from:today(),to:addDays(today(),28),campus:'',sec:'',status:'live',q:'',rows:null},rep:{from:null,to:null,campus:'',data:null}};
+
+const cfg=()=>S.cfg;
+const oneCampus=()=>cfg().campuses.length<2;
+const periodOnly=()=>{const c=cfg();return !!(c.allowPeriods&&(c.periods||[]).length&&!c.allowCustom&&!c.allowFull&&!(c.durations||[]).length)};
+function slots(){const c=cfg();if(periodOnly())return c.periods.map((p,i)=>({s:toMin(p.s),e:toMin(p.e),p:i,n:p.n}));
+ const out=[],st=toMin(c.dayStart),en=toMin(c.dayEnd),step=Math.max(5,+c.slot||30);for(let m=st;m<en;m+=step)out.push({s:m,e:Math.min(m+step,en)});return out}
+const campName=id=>(cfg().campuses.find(c=>c.id===id)||{}).name||id;
+const sectionOf=y=>Object.keys(cfg().years).find(k=>cfg().years[k].includes(y))||'Primary';
+const allYears=()=>Object.values(cfg().years).flat();
+const classList=()=>{const c=cfg().classes||{};return allYears().map(y=>[y,(c[y]||[])]).filter(x=>x[1].length)};
+const classYear=k=>{for(const[y,cs]of classList())if(cs.includes(k))return y;return null};
+const shortYear=y=>String(y||'').replace('Year ','Y');
+const termOf=d=>(cfg().terms||[]).find(t=>t.s<=d&&d<=t.e);
+const ACTIVE=b=>b.status==='booked'||b.status==='out';
+const okCount=t=>t.status==='active'?(t.laptops||[]).filter(l=>l.st==='ok').length:0;
+const trolleyName=id=>(S.trolleys.find(t=>t.id===id)||{}).name||'Removed trolley';
+const nameOf=b=>b.teacherName||S.names[b.teacherId]||(b.teacherId&&b.teacherId===S.me.id?S.me.name:'')||'Teacher';
+const mine=b=>S.me.id&&(b.teacherId===S.me.id||b.createdBy===S.me.id);
+
+/* ---------- availability engine ---------- */
+function eligible(campus,section){return S.trolleys.filter(t=>t.campus===campus&&(!section||t.section==='Shared'||t.section===section))}
+function trolleyPeak(tid,list,date,s,e,ex){
+ const ov=list.filter(b=>b.date===date&&ACTIVE(b)&&b.id!==ex&&toMin(b.start)<e&&toMin(b.end)>s&&(b.alloc||[]).some(a=>a.t===tid));
+ if(!ov.length)return 0;
+ const pts=[s,...ov.map(b=>toMin(b.start)).filter(p=>p>s&&p<e)];
+ let peak=0;
+ for(const p of pts){let u=0;for(const b of ov){if(toMin(b.start)<=p&&toMin(b.end)>p)u+=b.alloc.filter(a=>a.t===tid).reduce((x,a)=>x+a.n,0)}peak=Math.max(peak,u)}
+ return peak}
+function avail(campus,section,date,s,e,ex,list){
+ list=list||S.bookings;
+ const per=eligible(campus,section).map(t=>{const cap=okCount(t);const used=trolleyPeak(t.id,list,date,s,e,ex);return{t,cap,used,free:Math.max(0,cap-used)}});
+ return{per,cap:per.reduce((a,x)=>a+x.cap,0),free:per.reduce((a,x)=>a+x.free,0),total:eligible(campus,section).reduce((a,t)=>a+(t.laptops||[]).length,0)}}
+function allocate(per,qty,section){
+ const c=per.filter(x=>x.free>0).sort((a,b)=>(a.t.section===section?0:1)-(b.t.section===section?0:1)||a.free-b.free);
+ const one=c.find(x=>x.free>=qty);if(one)return[{t:one.t.id,n:qty}];
+ const out=[];let left=qty;
+ for(const x of [...c].sort((a,b)=>b.free-a.free)){if(!left)break;const n=Math.min(x.free,left);out.push({t:x.t.id,n});left-=n}
+ return left?null:out}
+function bookingsAt(campus,date,s,e,section){
+ const ids=new Set(eligible(campus,section).map(t=>t.id));
+ return S.bookings.filter(b=>b.date===date&&b.campus===campus&&ACTIVE(b)&&toMin(b.start)<e&&toMin(b.end)>s&&(b.alloc||[]).some(a=>ids.has(a.t)))}
+function holderOf(tid){
+ const d=today(),n=nowMin();
+ return S.bookings.find(b=>b.date===d&&b.status==='out'&&(b.alloc||[]).some(a=>a.t===tid))||
+  S.bookings.find(b=>b.date===d&&ACTIVE(b)&&toMin(b.start)<=n&&toMin(b.end)>n&&(b.alloc||[]).some(a=>a.t===tid))}
+
+/* ---------- storage: Microsoft 365 (SharePoint lists through Microsoft Graph), or in-memory demo ---------- */
+const clean=o=>JSON.parse(JSON.stringify(o));
+const CONF=window.LB_CONFIG||{};
+const LISTS={bookings:'LaptopBookings',devices:'LaptopDevices',issues:'LaptopIssues',settings:'LaptopSettings'};
+const SCOPES=['User.Read','Sites.ReadWrite.All'];
+let MS=null;
+const IDS={bookings:{},devices:{},issues:{},settings:{}};
+async function token(scopes){
+ scopes=scopes||SCOPES;
+ try{return (await MS.pca.acquireTokenSilent({scopes,account:MS.account})).accessToken}
+ catch(e){if((window.msal&&e instanceof msal.InteractionRequiredAuthError)||/interaction_required|consent_required|login_required|no_tokens_found/.test(e.errorCode||'')){await MS.pca.acquireTokenRedirect({scopes,account:MS.account});return new Promise(()=>{})}throw e}}
+async function gx(method,path,body,opt={}){
+ const url=path.startsWith('https://')?path:'https://graph.microsoft.com/v1.0'+path;
+ for(let tries=0;tries<5;tries++){
+  const r=await fetch(url,{method,headers:{Authorization:'Bearer '+await token(opt.scopes),'Content-Type':'application/json',Prefer:'HonorNonIndexedQueriesWarningMayFailRandomly'},body:body?JSON.stringify(body):undefined});
+  if(r.status===429||r.status===503||r.status===504){await sleep((+r.headers.get('Retry-After')||2)*1000);continue}
+  if(r.status===204)return null;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const err=new Error((j.error&&j.error.message)||('Microsoft 365 error '+r.status));err.status=r.status;throw err}
+  return j}
+ throw new Error('Microsoft 365 is busy. Please try again in a minute.')}
+const listPath=kind=>`/sites/${MS.siteId}/lists/${MS.lists[kind]}/items`;
+async function listItems(kind,filter){
+ let url=listPath(kind)+'?expand=fields(select=Title,Data,BookingDate)&$top=500'+(filter?'&$filter='+encodeURIComponent(filter):'');
+ const out=[];
+ while(url){const j=await gx('GET',url);
+  for(const it of j.value||[]){const f=it.fields||{};let d;try{d=JSON.parse(f.Data||'{}')}catch(e){continue}if(!f.Title)continue;IDS[kind][f.Title]=it.id;out.push({...d,id:f.Title})}
+  url=j['@odata.nextLink']}
+ return out}
+async function putItem(kind,obj){
+ const{id,...r}=obj;const fields={Title:id,Data:JSON.stringify(clean(r))};if(kind==='bookings')fields.BookingDate=obj.date;
+ const iid=IDS[kind][id];
+ if(iid)await gx('PATCH',`${listPath(kind)}/${iid}/fields`,fields);
+ else{const j=await gx('POST',listPath(kind),{fields});IDS[kind][id]=j.id}}
+async function delItem(kind,id){const iid=IDS[kind][id];if(iid){await gx('DELETE',`${listPath(kind)}/${iid}`);delete IDS[kind][id]}}
+const local=(arr,obj)=>{const i=S[arr].findIndex(x=>x.id===obj.id);if(i<0)S[arr].push(clean(obj));else S[arr][i]=clean(obj)};
+const store={
+ async saveBooking(b){if(MS)await putItem('bookings',b);local('bookings',b);changed()},
+ async delBooking(id){if(MS)await delItem('bookings',id);S.bookings=S.bookings.filter(b=>b.id!==id);changed()},
+ async saveTrolley(t){if(MS)await putItem('devices',t);local('trolleys',t);changed()},
+ async saveIssue(x){if(MS)await putItem('issues',x);local('issues',x);changed()},
+ async delTrolley(id){if(MS)await delItem('devices',id);S.trolleys=S.trolleys.filter(t=>t.id!==id);changed()},
+ async saveCfg(c){if(MS)await putItem('settings',{...c,id:'main'});else{try{localStorage.setItem('lb_demo_cfg',JSON.stringify(c))}catch(e){}}S.cfg=clean(c);S.cfgSaved=true;S.canAdmin=isAdminEmail(c);S.canStaff=isStaffEmail(c);changed()},
+ async fresh(date){if(!MS)return S.bookings.filter(b=>b.date===date);return listItems('bookings',`fields/BookingDate eq '${date}'`)},
+ async range(from,to){if(!MS)return S.bookings.filter(b=>b.date>=from&&b.date<=to);return listItems('bookings',`fields/BookingDate ge '${from}' and fields/BookingDate le '${to}'`)},
+ async lock(key,fn){return fn()}
+};
+const inList=(c,k)=>(c[k]||[]).map(x=>String(x).trim().toLowerCase()).includes(S.me.id);
+const isAdminEmail=c=>inList(c,'admins');
+const isStaffEmail=c=>inList(c,'admins')||inList(c,'staff');
+async function stillFits(b,s,e){
+ const l2=await store.fresh(b.date);
+ const key=x=>String(x.approvedAt||x.createdAt||'');
+ const older=l2.filter(x=>x.id!==b.id&&ACTIVE(x)&&(key(x)<key(b)||(key(x)===key(b)&&x.id<b.id)));
+ return (b.alloc||[]).every(a=>{const t=S.trolleys.find(x=>x.id===a.t);return t&&okCount(t)-trolleyPeak(a.t,older,b.date,toMin(s),toMin(e),b.id)>=a.n})}
+
+/* ---------- UI plumbing ---------- */
+let toastT;
+function toast(msg,ms=4200){const t=$('#toast');t.textContent=msg;clearTimeout(toastT);toastT=setTimeout(()=>t.textContent='',ms)}
+let ASKTEXT='';
+function ask(msg,btns,input){return new Promise(res=>{const m=$('#modal');$('#mtext').textContent=msg;const ta=$('#mtxt');ta.hidden=!input;ta.value='';ta.placeholder=input||'';ASKTEXT='';
+ $('#mbtns').innerHTML=btns.map((b,i)=>`<button class="btn ${b.p?'primary':''}" data-i="${i}">${h(b.l)}</button>`).join('');
+ m.hidden=false;$('#mbtns button').focus();
+ $('#mbtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;m.hidden=true;ASKTEXT=ta.value.trim();res(btns[+b.dataset.i].v)}})}
+function setBanner(html){$('#banner').innerHTML=html?`<div class="wrap">${html}</div>`:''}
+
+const VIEWS={
+ book:{t:'Book laptops',f:vBook,r:'tsa'},mine:{t:'My bookings',f:vMine,r:'tsa'},availability:{t:'Availability',f:vAvail,r:'tsa'},report:{t:'Report a device problem',f:vReport,r:'ts'},
+ 'ict-requests':{t:'Requests',f:vRequests,r:'sa'},'ict-today':{t:'Today',f:vToday,r:'sa'},'ict-bookings':{t:'All bookings',f:vAll,r:'sa'},'ict-devices':{t:'Devices',f:vDevices,r:'a'},'ict-issues':{t:'Device issues',f:vIssues,r:'a'},'ict-reports':{t:'Reports',f:vReports,r:'a'},'ict-classes':{t:'Classes',f:vClasses,r:'a'},'ict-users':{t:'Users',f:vUsers,r:'a'},'ict-setup':{t:'Booking settings',f:vSettings,r:'a'}};
+const RL={teacher:'t',staff:'s',admin:'a'};
+const allowed=k=>VIEWS[k]&&VIEWS[k].r.includes(RL[S.role]||'t');
+const label=k=>S.role==='teacher'&&k==='book'?'Request laptops':S.role==='teacher'&&k==='mine'?'My requests':VIEWS[k].t;
+function cur(){let v=location.hash.slice(1);if(typeof LOGINS!=='undefined'&&LOGINS[v])v='';if(!allowed(v))v=v?'book':S.role==='staff'?'ict-requests':S.role==='admin'?'ict-today':'book';return v}
+function nav(){
+ const c=cur();let out='',sep=false;
+ const openN=S.issues.filter(x=>x.status!=='fixed').length,reqN=S.bookings.filter(b=>b.status==='requested'&&b.date>=today()).length;
+ for(const[k,v]of Object.entries(VIEWS)){if(!allowed(k))continue;if(!v.r.includes('t')&&!sep){out+='<span class="sep" aria-hidden="true"></span>';sep=true}
+  const n=k==='ict-issues'?openN:k==='ict-requests'?reqN:0;
+  out+=`<a href="#${k}"${k===c?' aria-current="page"':''}>${label(k)}${n?` <span class="badge">${n}</span>`:''}</a>`}
+ $('#nav').innerHTML=out}
+function getRole(){try{return localStorage.getItem('lb_role')}catch(e){return null}}
+function setRole(r){S.role=r;S.isICT=r==='admin'&&S.canAdmin;S.isAdmin=S.isICT||(r==='staff'&&S.canStaff);try{r?localStorage.setItem('lb_role',r):localStorage.removeItem('lb_role')}catch(e){}F=null;D=null}
+function signIn(){
+ const nm=S.me.name?h(S.me.name):'your school account';
+ return `<h1>Sign in</h1><p class="note" style="margin-top:-6px">Signed in as ${nm}${S.demo?'':` (${h(S.me.id)})`}. Choose where you’re going.${S.demo?'':' <button class="linkbtn" data-act="mslogout">Use a different account</button>'}</p>
+ <div class="cols" style="margin-top:20px">
+ <div class="set"><h2>Teachers</h2><p>See which laptops are free, request them for your class, follow your requests and report device problems.</p><button class="btn primary" data-act="as-teacher">Teacher sign in</button></div>
+ <div class="set"><h2>Booking staff</h2><p>Approve or decline teachers’ requests, book laptops directly, and see today’s bookings and who has each trolley.</p>
+ ${S.canStaff?'<button class="btn primary" data-act="as-staff">Booking staff sign in</button>':'<button class="btn" data-act="as-staff">Booking staff sign in</button><p class="note" id="nostaff" hidden>Your account isn’t on the booking staff list. An ICT administrator can add your school email under Booking settings.</p>'}</div>
+ <div class="set"><h2>ICT administrators</h2><p>Every booking across campuses, who has each trolley, devices, reports and booking settings.</p>
+ ${S.canAdmin?'<button class="btn primary" data-act="as-admin">ICT admin sign in</button>':'<button class="btn" data-act="as-admin">ICT admin sign in</button><p class="note" id="noadmin" hidden>Your account isn’t on the ICT administrator list. An existing ICT administrator can add your school email under Booking settings.</p>'}</div></div>`}
+function render(){
+ if(S.loaded&&!S.role){$('#nav').innerHTML='';$('#school').textContent=cfg().school||'Laptop bookings';whoLine();$('#main').innerHTML=S.demo?loginForm():signIn();if(S.demo)bindLogin();return}
+ nav();
+ $('#school').textContent=cfg().school||'Laptop bookings';
+ whoLine();
+ if(!S.loaded&&!S.demo){$('#main').innerHTML='<p class="mute">Loading bookings…</p>';return}
+ const v=cur();$('#main').innerHTML=VIEWS[v].f();
+ const after=AFTER[v];if(after)after();
+}
+function changed(){
+ const v=cur();
+ if(v==='book'&&$('#bf')){dyn();return}
+ const a=document.activeElement;
+ if(a&&$('#main').contains(a)&&a.matches('input,select,textarea')){S.pending=true;return}
+ render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending){const a=document.activeElement;if(!(a&&$('#main').contains(a)&&a.matches('input,select,textarea'))){S.pending=false;render()}}},50));
+window.addEventListener('hashchange',()=>{if(S.demo&&S.role&&LOGINS[location.hash.slice(1)]){const L=LOGINS[location.hash.slice(1)];if(L.role!==S.role){setRole(null);try{localStorage.removeItem('lb_demo_user')}catch(e){}}}if(cur()!=='book')F=null;render();window.scrollTo(0,0)});
+setInterval(()=>{const v=cur();if(v==='availability'||v==='ict-today')changed()},60000);
+
+function whoLine(){
+ const w=$('#who');
+ if(!S.loaded){w.textContent=S.me.name?S.me.name:'Connecting…';return}
+ if(!S.role){w.textContent=S.demo?'Preview':'';return}
+ w.innerHTML=`${S.demo?'Preview · ':''}${h(S.me.name||'Signed in')} · ${S.isICT?'ICT administrator':S.isAdmin?'Booking staff':'Teacher'} <button id="signout" class="so">Sign out</button>`;
+ $('#signout').onclick=()=>{const was=S.role;setRole(null);if(S.demo){try{localStorage.removeItem('lb_demo_user')}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#'+Object.keys(LOGINS).find(k=>LOGINS[k].role===was));render();window.scrollTo(0,0);return}history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0)}}
+
+/* ---------- day timeline ---------- */
+function dayRows(campus,section,date,o={}){
+ const c=cfg(),po=periodOnly();
+ const pstart={};(c.periods||[]).forEach(p=>pstart[toMin(p.s)]=p.n);
+ const isToday=date===today(),n=nowMin();let out='';
+ for(const sl of slots()){
+  const m=sl.s,e=sl.e,a=avail(campus,section,date,m,e),bs=bookingsAt(campus,date,m,e,section);
+  const cap=a.cap||1,sel=o.sel&&m<o.sel[1]&&e>o.sel[0];
+  const rq=S.bookings.filter(b=>b.status==='requested'&&b.date===date&&b.campus===campus&&toMin(b.start)<e&&toMin(b.end)>m);
+  const segs=bs.map(b=>{const q=(b.alloc||[]).reduce((x,y)=>x+y.n,0);const w=Math.min(100,q/cap*100);
+   return `<i style="width:${w.toFixed(2)}%" title="${h(b.year+' '+(b.cls||'')+' · '+nameOf(b)+' · '+q+' laptops, '+fmtT(b.start)+'–'+fmtT(b.end))}">${w>9?h(shortYear(b.year)+(b.cls?' '+b.cls:'')+' · '+q):''}</i>`}).join('');
+  out+=`<button type="button" class="slot${po?' per':''}${a.free===0?' full':''}${sel?' sel':''}${isToday&&e<=n?' past':''}" data-t="${fromMin(m)}"${po?` data-p="${sl.p}"`:''} aria-label="${po?h(sl.n)+', ':''}${fmtT(m)}: ${a.free} of ${a.cap} free">
+  <span class="st">${po?`${h(sl.n)}<small>${fmtT(m)}–${fmtT(e)}</small>`:fmtT(m)+(pstart[m]&&!o.mini?`<small>${h(pstart[m])}</small>`:'')}</span><span class="bar">${segs}${rq.map(b=>{const w=Math.min(100,b.qty/cap*100);return `<i class="rq" style="width:${w.toFixed(2)}%" title="${h('Request waiting: '+b.year+' '+(b.cls||'')+' · '+b.qty+' laptops')}">${w>12?'Request · '+b.qty:''}</i>`}).join('')}</span><span class="fr"><b>${a.free}</b> free${rq.length&&!o.mini?`<small style="display:block;color:var(--mute);font-size:12px">${rq.length} request${rq.length>1?'s':''} waiting</small>`:''}</span></button>`}
+ return out}
+
+/* ---------- booking form ---------- */
+function modes(){const c=cfg(),m=[];
+ if((c.durations||[]).length)m.push(['dur','Set length']);
+ if(c.allowPeriods&&(c.periods||[]).length)m.push(['period','School periods']);
+ if(c.allowCustom)m.push(['custom','Custom times']);
+ if(c.allowFull)m.push(['full','Full day']);
+ if(!m.length)m.push((c.periods||[]).length?['period','School periods']:['custom','Custom times']);return m}
+function nextDay(){let d=today();if(nowMin()>toMin(cfg().dayEnd))d=addDays(d,1);while(dow(d)%6===0)d=addDays(d,1);return d}
+function newForm(pre={}){const c=cfg();let last={};try{last=JSON.parse(localStorage.getItem('lb_last')||'{}')}catch(e){}
+ const yrs=allYears();const year=yrs.includes(last.year)?last.year:yrs[0];if(classList().length&&!classYear(last.cls))last.cls='';
+ const f={id:null,campus:c.campuses.some(x=>x.id===last.campus)?last.campus:c.campuses[0].id,date:nextDay(),year,cls:last.cls||'',mode:modes()[0][0],start:'09:00',dur:(c.durations||[60]).includes(60)?60:(c.durations||[60])[0],p1:0,p2:0,s:'09:00',e:'10:00',qty:25,rec:'none',until:'',notes:'',teacher:'',tname:last.tname||(S.me.name&&S.me.name!=='Teacher'?S.me.name:''),...pre};if(classYear(f.cls))f.year=classYear(f.cls);
+ f.section=sectionOf(f.year);return f}
+function times(){const c=cfg();
+ if(F.mode==='dur')return{s:F.start,e:fromMin(Math.min(toMin(F.start)+(+F.dur),24*60-1))};
+ if(F.mode==='period'){const p=c.periods||[];const a=p[+F.p1],b=p[Math.max(+F.p1,+F.p2)];return a&&b?{s:a.s,e:b.e}:{s:'',e:''}}
+ if(F.mode==='full')return{s:c.dayStart,e:c.dayEnd};
+ return{s:F.s,e:F.e}}
+function occ(){
+ if(F.id||F.rec==='none')return[F.date];
+ let end=F.until;if(F.rec==='term'){const t=termOf(F.date);end=t?t.e:F.until}
+ if(!end||end<F.date)return[F.date];
+ const out=[],step=F.rec==='daily'?1:7;let d=F.date;
+ while(d<=end&&out.length<100){if(F.rec!=='daily'||dow(d)%6!==0)out.push(d);d=addDays(d,step)}
+ return out}
+function vBook(){
+ if(!F)F=newForm();const c=cfg();
+ if(!c.campuses.length)return '<p class="empty">No campuses are set up yet. ICT can add them in Booking settings.</p>';
+ const st=toMin(c.dayStart),en=toMin(c.dayEnd),step=Math.max(5,+c.slot||30);
+ let tops='';const seen=new Set();for(let m=st;m<en;m+=step){seen.add(fromMin(m));tops+=opt(fromMin(m),fmtT(m),F.start)}
+ if(!seen.has(F.start))tops=opt(F.start,fmtT(F.start),F.start)+tops;
+ const durs=[...new Set([...(c.durations||[]),...(F.mode==='dur'?[+F.dur]:[])])].sort((a,b)=>a-b);
+ const pers=(c.periods||[]).map((p,i)=>[i,`${p.n} (${fmtT(p.s)}–${fmtT(p.e)})`]);
+ const yopts=Object.entries(c.years).map(([sec,ys])=>`<optgroup label="${h(sec)}">${ys.map(y=>opt(y,y,F.year)).join('')}</optgroup>`).join('');
+ const editing=!!F.id;
+ return `<div class="grid2">
+ <form id="bf" class="card" novalidate>
+ <h1>${S.role==='teacher'?(editing?'Change request':'Request laptops'):(editing?'Change booking':'Book laptops')}</h1>${S.role==='teacher'&&!editing?'<p class="note" style="margin-top:-6px">Booking staff will approve your request. You’ll see the answer under My requests.</p>':''}
+ ${S.role==='teacher'?`<label>Your name <span class="red">*</span><input id="f_tname" value="${h(F.tname)}" autocomplete="name" required></label>`:''}
+ ${S.isAdmin?`<label>Teacher <span class="mute">(leave blank to book as yourself)</span><input id="f_teacher" list="dl_t" autocomplete="off" value="${h(F.teacher)}" placeholder="Start typing a name"></label><datalist id="dl_t"></datalist>`:''}
+ <div class="row">
+  <label${oneCampus()?' hidden':''}>Campus<select id="f_campus">${c.campuses.map(x=>opt(x.id,x.name,F.campus)).join('')}</select></label>
+  <label>Date<input type="date" id="f_date" value="${h(F.date)}"${S.isAdmin?'':` min="${today()}" max="${addDays(today(),+c.aheadDays||180)}"`}></label>
+ </div>
+ <div class="row">
+  ${classList().length?`<label>Class <span class="red">*</span><select id="f_cls" required><option value="">Choose a class</option>${classList().map(([y,cs])=>`<optgroup label="${h(y)}">${cs.map(k=>opt(k,k,F.cls)).join('')}</optgroup>`).join('')}${F.cls&&!classYear(F.cls)?opt(F.cls,F.cls+' (not in the class list)',F.cls):''}</select></label>
+  <p class="note" id="f_yr" style="align-self:end;margin:0 0 24px"></p>`:`<label>Year level<select id="f_year">${yopts}</select></label>
+  <label>Class <span class="red">*</span><input id="f_cls" value="${h(F.cls)}" placeholder="e.g. 5B" autocomplete="off" required></label>`}
+ </div>
+ <fieldset${modes().length<2?' hidden':''}><legend>Booking time</legend><div class="seg">${modes().map(([k,l])=>`<label><input type="radio" name="mode" value="${k}"${F.mode===k?' checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
+ <div class="row" data-m="dur"><label>Start<select id="f_start">${tops}</select></label><label>Length<select id="f_dur">${durs.map(d=>opt(d,durLabel(d),F.dur)).join('')}</select></label></div>
+ <div class="row" data-m="period"><label>From<select id="f_p1">${pers.map(([i,l])=>opt(i,l,F.p1)).join('')}</select></label><label>Until the end of<select id="f_p2">${pers.map(([i,l])=>opt(i,l,F.p2)).join('')}</select></label></div>
+ <div class="row" data-m="custom"><label>Start<input type="time" id="f_s" step="300" value="${h(F.s)}"></label><label>Finish<input type="time" id="f_e" step="300" value="${h(F.e)}"></label></div>
+ <p class="when" id="f_when"></p>
+ <label>Laptops needed<input type="number" id="f_qty" min="1" max="999" inputmode="numeric" value="${h(F.qty)}"></label>
+ ${editing?'':`<fieldset><legend>Repeat</legend><div class="seg">${[['none','Just once'],['daily','Every school day'],['weekly','Weekly'],['term','Weekly for the term']].map(([k,l])=>`<label><input type="radio" name="rec" value="${k}"${F.rec===k?' checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
+ <label data-r="until">Repeat until<input type="date" id="f_until" value="${h(F.until)}" min="${h(F.date)}"></label><p class="note" id="f_term"></p>`}
+ <label>Notes for ICT <span class="mute">(optional)</span><textarea id="f_notes" rows="2">${h(F.notes)}</textarea></label>
+ <div class="actions"><button type="submit" class="btn primary" id="f_go">Book</button>${editing?'<button type="button" class="btn" id="f_x">Discard changes</button>':''}</div>
+ </form>
+ <aside id="bp" class="card" aria-live="polite"></aside></div>`}
+function readForm(){
+ const g=id=>{const el=document.getElementById(id);return el?el.value:undefined};
+ const r=n=>{const el=document.querySelector(`input[name=${n}]:checked`);return el?el.value:undefined};
+ F.campus=g('f_campus')??F.campus;F.date=g('f_date')||F.date;F.year=g('f_year')??F.year;F.section=sectionOf(F.year);
+ F.cls=(g('f_cls')??F.cls).trim();{const y=classYear(F.cls);if(y){F.year=y;F.section=sectionOf(y)}}if(S.role==='teacher')F.tname=(g('f_tname')??F.tname).trim();F.mode=r('mode')||F.mode;F.start=g('f_start')??F.start;F.dur=+(g('f_dur')??F.dur);
+ F.p1=+(g('f_p1')??F.p1);F.p2=+(g('f_p2')??F.p2);if(F.p2<F.p1){F.p2=F.p1;const e2=document.getElementById('f_p2');if(e2)e2.value=F.p1}F.s=g('f_s')??F.s;F.e=g('f_e')??F.e;
+ F.qty=Math.max(0,parseInt(g('f_qty'))||0);F.rec=r('rec')||F.rec;F.until=g('f_until')??F.until;F.notes=g('f_notes')??F.notes;
+ if(S.isAdmin)F.teacher=(g('f_teacher')??F.teacher).trim()}
+function dyn(){
+ const f=$('#bf');if(!f)return;readForm();
+ f.querySelectorAll('[data-m]').forEach(el=>el.hidden=el.dataset.m!==F.mode);
+ const ue=f.querySelector('[data-r=until]'),tn=$('#f_term');const term=termOf(F.date);
+ if(ue)ue.hidden=!(F.rec==='daily'||F.rec==='weekly'||(F.rec==='term'&&!term));
+ if(tn)tn.textContent=F.rec==='term'?(term?`Repeats every ${parse(F.date).toLocaleDateString('en-AU',{weekday:'long'})} until the end of ${term.n} (${fmtD(term.e)}).`:'This date isn’t inside a term in the settings, so choose an end date.'):'';
+ const{s,e}=times();const ok=!!s&&!!e&&toMin(e)>toMin(s);
+ $('#f_when').textContent=ok?`${fmtDL(F.date)}, ${fmtT(s)} – ${fmtT(e)} (${durLabel(toMin(e)-toMin(s))})`:'The finish time needs to be after the start time.';
+ $('#f_when').classList.toggle('red',!ok);
+ const yr=$('#f_yr');if(yr)yr.textContent=F.cls&&classYear(F.cls)?classYear(F.cls):'';
+ const dates=occ(),S0=toMin(s),E0=toMin(e);
+ let res=[];if(ok)res=dates.map(d=>({d,a:avail(F.campus,F.section,d,S0,E0,F.id)}));
+ const good=res.filter(r=>r.a.free>=F.qty&&F.qty>0);
+ const go=$('#f_go'),past=!S.isAdmin&&F.date<today();
+ const missing=!F.cls||(S.role==='teacher'&&!F.tname);
+ go.disabled=!ok||!F.qty||!good.length||past||missing;
+ const RQ=S.role==='teacher';go.textContent=F.id?'Save changes':dates.length>1?`${RQ?'Request':'Book'} ${good.length} of ${dates.length} dates`:RQ?`Request ${F.qty||''} laptops`:`Book ${F.qty||''} laptops`;
+ const a=res[0]&&res[0].a;let html='';
+ if(!ok){html='<p class="empty">Choose a start and finish time to see what’s free.</p>'}
+ else{
+  const enough=a.free>=F.qty;
+  html=`<p class="kick">${h(campName(F.campus))}${Object.keys(cfg().years).length>1?' · '+h(F.section):''} · ${fmtDL(F.date)}</p>
+  <div class="big"><b class="${enough?'':'red'}">${a.free}</b><span>of ${a.cap} laptops free<br>${fmtT(s)} – ${fmtT(e)}</span></div>
+  ${missing?`<p class="bad">${S.role==='teacher'&&!F.tname?'Enter your name':'Choose your class'}${S.role==='teacher'&&!F.tname&&!F.cls?' and class':''} to continue.</p>`:''}
+  ${past?'<p class="bad">That date has passed.</p>':!F.qty?'<p class="bad">Enter how many laptops you need.</p>':enough?`<p class="good">${F.qty} laptops are available for this time.</p>`:`<p class="bad">Only ${a.free} laptops are free for the whole of this time. Pick a time with more free, or ask for fewer.</p>`}
+  ${a.cap<a.total?`<p class="note">${a.total-a.cap} ${a.total-a.cap===1?'laptop is':'laptops are'} out of service.</p>`:''}`;
+  if(dates.length>1){
+   html+=`<h3 style="margin-top:22px">${dates.length} dates · ${good.length} can be booked</h3><table class="stack"><thead><tr><th>Date</th><th class="num">Free</th><th>Result</th></tr></thead><tbody>${res.map(r=>`<tr><td>${fmtD(r.d)}</td><td class="num">${r.a.free}</td><td>${r.a.free>=F.qty?'Will book':'<b class="red">Not enough laptops, will skip</b>'}</td></tr>`).join('')}</tbody></table>`}
+  html+=`<h3 style="margin-top:22px">Whole day at ${h(campName(F.campus))}</h3><p class="note">Pick a ${periodOnly()?'period':'row'} to book it.</p><div class="day mini">${dayRows(F.campus,F.section,F.date,{sel:[S0,E0],mini:1})}</div>`}
+ $('#bp').innerHTML=html}
+function teacherSearch(q){
+ S.hits={};for(const b of S.bookings)if(b.teacherName&&b.teacherId)S.hits[b.teacherName]=b.teacherId;
+ const ql=String(q||'').toLowerCase();
+ $('#dl_t').innerHTML=Object.keys(S.hits).filter(n=>n.toLowerCase().includes(ql)).sort().slice(0,15).map(n=>`<option value="${h(n)}">`).join('')}
+async function submitBooking(){
+ readForm();const{s,e}=times();
+ if(!(toMin(e)>toMin(s)))return toast('The finish time needs to be after the start time.');
+ if(!F.qty)return toast('Enter how many laptops you need.');
+ if(!F.cls)return toast('Choose a class.');if(S.role==='teacher'&&!F.tname)return toast('Enter your name.');
+ const old=F.id?S.bookings.find(b=>b.id===F.id):null;
+ let teacherId=S.me.id,teacherName=(S.role==='teacher'&&F.tname)||S.me.name||'';
+ if(S.isAdmin&&F.teacher){if(S.hits[F.teacher]){teacherId=S.hits[F.teacher];teacherName=F.teacher}else if(/^\S+@\S+$/.test(F.teacher)){teacherId=F.teacher.toLowerCase();teacherName=F.teacher}else if(old&&F.teacher===nameOf(old)){teacherId=old.teacherId||null;teacherName=old.teacherName||''}else{teacherId=null;teacherName=F.teacher}}
+ else if(old){teacherId=old.teacherId||null;teacherName=old.teacherName||''}
+ const dates=occ(),series=dates.length>1?uid():(old?old.series||null:null);
+ const go=$('#f_go');go.disabled=true;go.textContent='Booking…';
+ const ok=[],bad=[];let err='';
+ for(const d of dates){
+  try{const r=await store.lock(F.campus+'_'+d,async()=>{
+    const list=await store.fresh(d);
+    const a=avail(F.campus,F.section,d,toMin(s),toMin(e),F.id,list);
+    const isReq=S.role==='teacher'||(old&&old.status==='requested');
+    const alloc=isReq?(a.free>=F.qty?[]:null):allocate(a.per,F.qty,F.section);if(!alloc)return false;
+    const now=new Date().toISOString();
+    const nb={...(old||{}),id:F.id||uid(),teacherId,teacherName,campus:F.campus,section:F.section,year:F.year,cls:F.cls,date:d,start:s,end:e,qty:F.qty,alloc,series,rec:old?old.rec||'none':F.rec,status:old?old.status:(isReq?'requested':'booked'),notes:F.notes,createdBy:old?old.createdBy:S.me.id,createdAt:old?old.createdAt:now,updatedAt:now};
+    await store.saveBooking(nb);
+    if(MS&&!old&&!isReq&&!await stillFits(nb,s,e)){await store.delBooking(nb.id);return false}
+    return true});
+   (r?ok:bad).push(d)}catch(x){bad.push(d);err=x&&x.message||''}}
+ try{localStorage.setItem('lb_last',JSON.stringify({campus:F.campus,year:F.year,cls:F.cls,tname:F.tname||''}))}catch(x){}
+ if(!ok.length){toast(err||'Those laptops were just taken by someone else. Please pick another time.');dyn();return}
+ if(S.role==='teacher'&&!F.id)toast((ok.length===1?`Request sent for ${fmtD(ok[0])}.`:`${ok.length} requests sent.`)+(bad.length?` ${bad.length} skipped (not enough laptops free).`:'')+(ok.length>1?' Booking staff will approve them.':' Booking staff will approve it.'),7000);else toast(F.id?'Saved.':ok.length===1?`Booked ${F.qty} laptops for ${fmtD(ok[0])}, ${fmtT(s)}.`:`Booked ${ok.length} dates.`+(bad.length?` ${bad.length} skipped (not enough laptops): ${bad.map(fmtD).join(', ')}.`:''),7000);
+ F=null;location.hash=S.isAdmin?(S.role==='staff'&&ok.length&&S.bookings.some(b=>b.status==='requested')?'ict-requests':'ict-bookings'):'mine';if(cur()==='book')render()}
+function editBooking(b){
+ const c=cfg();const pi=(c.periods||[]).findIndex(p=>p.s===b.start),pj=(c.periods||[]).findIndex(p=>p.e===b.end);
+ let mode='custom';if(b.start===c.dayStart&&b.end===c.dayEnd&&c.allowFull)mode='full';else if(pi>=0&&pj>=pi&&c.allowPeriods)mode='period';else if((c.durations||[]).includes(toMin(b.end)-toMin(b.start)))mode='dur';
+ F=newForm({tname:b.teacherName||'',id:b.id,campus:b.campus,date:b.date,year:b.year,cls:b.cls||'',mode,start:b.start,dur:toMin(b.end)-toMin(b.start),p1:Math.max(0,pi),p2:Math.max(0,pj),s:b.start,e:b.end,qty:b.qty,notes:b.notes||'',teacher:S.isAdmin?nameOf(b):''});
+ if(location.hash==='#book')render();else location.hash='book'}
+async function cancelBooking(b){
+ const sibs=b.series?S.bookings.filter(x=>x.series===b.series&&x.date>=b.date&&x.status==='booked'):[];
+ const btns=[{l:'Cancel this booking',v:'one',p:1}];if(sibs.length>1)btns.push({l:`Cancel this and ${sibs.length-1} later dates`,v:'all'});btns.push({l:'Keep it',v:null});
+ const v=await ask(`Cancel ${b.qty} laptops for ${b.year} ${b.cls||''} on ${fmtD(b.date)}, ${fmtT(b.start)}–${fmtT(b.end)}?`,btns);if(!v)return;
+ const list=v==='all'?sibs:[b];const now=new Date().toISOString();
+ try{for(const x of list)await store.saveBooking({...x,status:'cancelled',cancelledAt:now,cancelledBy:S.me.id});toast(list.length>1?`Cancelled ${list.length} bookings.`:'Booking cancelled.')}catch(e){toast('Couldn’t cancel: '+(e.message||'please try again'))}}
+async function setStatus(b,st){const now=new Date().toISOString();const x={...b,status:st};if(st==='out')x.outAt=now;if(st==='returned')x.returnedAt=now;if(st==='booked'){delete x.outAt;delete x.returnedAt}
+ try{await store.saveBooking(x);toast(st==='out'?'Marked as collected.':st==='returned'?'Marked as returned.':'Updated.')}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
+
+/* ---------- booking tables ---------- */
+function statusPill(b){
+ const n=nowMin();if(b.status==='cancelled')return '<span class="pill cancelled">Cancelled</span>';
+ if(b.status==='declined')return '<span class="pill cancelled">Declined</span>';
+ if(b.status==='requested')return b.date<today()?'<span class="pill returned">Not approved in time</span>':'<span class="pill req">Waiting for approval</span>';
+ if(b.status==='returned')return '<span class="pill returned">Returned</span>';
+ if(b.status==='out')return '<span class="pill out">Collected</span>';
+ if(b.date===today()&&toMin(b.start)<=n&&toMin(b.end)>n)return '<span class="pill now">Now</span>';
+ if(b.date<today()||(b.date===today()&&toMin(b.end)<=n))return '<span class="pill returned">Finished</span>';
+ return b.approvedAt?'<span class="pill">Approved</span>':'<span class="pill">Booked</span>'}
+function bookingTable(rows,{admin=false,actions=true}={}){
+ if(!rows.length)return '<p class="empty">No bookings to show.</p>';
+ return `<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Time</th>${admin?'<th>Teacher</th>':''}<th>Class</th>${oneCampus()?'':'<th>Campus</th>'}<th class="num">Laptops</th><th>Trolleys</th><th>Status</th>${actions?'<th></th>':''}</tr></thead><tbody>
+ ${rows.map(b=>{const req=b.status==='requested',live=ACTIVE(b)||req,fut=b.date>today()||(b.date===today()&&toMin(b.end)>nowMin());
+  const acts=[];
+  if(admin&&req&&fut)acts.push(`<button class="btn sm primary" data-act="approve" data-id="${h(b.id)}">Approve</button>`,`<button class="btn sm ghost" data-act="decline" data-id="${h(b.id)}">Decline</button>`);
+  if(live&&(fut||admin)&&(S.isAdmin||req))acts.push(`<button class="btn sm ghost" data-act="edit" data-id="${h(b.id)}">Change</button>`);
+  if(admin&&b.status==='booked'&&b.date<=today())acts.push(`<button class="btn sm" data-act="out" data-id="${h(b.id)}">Collected</button>`);
+  if(admin&&b.status==='out')acts.push(`<button class="btn sm" data-act="ret" data-id="${h(b.id)}">Returned</button>`);
+  if(live&&(fut||admin))acts.push(`<button class="btn sm ghost" data-act="cancel" data-id="${h(b.id)}">Cancel</button>`);
+  if(admin&&b.status==='cancelled'&&b.date>=today())acts.push(`<button class="btn sm ghost" data-act="restore" data-id="${h(b.id)}">Restore</button>`);
+  return `<tr class="${b.status==='cancelled'||b.status==='declined'?'cx':''}"><td>${fmtD(b.date)}${b.series?' <span class="mute" title="Repeating booking">↻</span>':''}</td><td>${fmtT(b.start)}–${fmtT(b.end)}</td>${admin?`<td>${h(nameOf(b))}</td>`:''}<td>${h(b.year)} ${h(b.cls||'')}${b.notes?`<br><span class="mute">${h(b.notes)}</span>`:''}${b.status==='declined'&&b.declineReason?`<br><span class="red">Declined: ${h(b.declineReason)}</span>`:''}</td>${oneCampus()?'':`<td>${h(campName(b.campus))}</td>`}<td class="num">${b.qty}</td><td>${(b.alloc||[]).map(a=>h(trolleyName(a.t))+(b.alloc.length>1?' ('+a.n+')':'')).join(', ')}</td><td>${statusPill(b)}</td>${actions?`<td><div class="actions">${acts.join('')}</div></td>`:''}</tr>`}).join('')}
+ </tbody></table></div>`}
+const byTime=(a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start);
+function vMine(){
+ const all=S.bookings.filter(mine),t=today(),n=nowMin();
+ const up=all.filter(b=>(ACTIVE(b)||b.status==='requested')&&(b.date>t||(b.date===t&&toMin(b.end)>n))).sort(byTime);
+ if(S.role==='teacher'){const w=up.filter(b=>b.status==='requested'),ap=up.filter(b=>ACTIVE(b));
+  return `<h1>My requests</h1><div class="stats"><div class="${w.length?'hot':''}"><b>${w.length}</b><span>waiting for approval</span></div><div><b>${ap.length}</b><span>approved and coming up</span></div><div><b>${all.filter(b=>b.status==='declined'&&b.date>=t).length}</b><span>declined</span></div></div>
+  <div class="sec"><h2>Coming up</h2><a class="btn primary" href="#book">New request</a></div>${bookingTable(up)}
+  <div class="sec"><h2>Past, declined and cancelled</h2></div>${bookingTable(all.filter(b=>!up.includes(b)).sort(byTime).reverse().slice(0,40),{actions:false})}`}
+ const past=all.filter(b=>!up.includes(b)).sort(byTime).reverse().slice(0,40);
+ const lap=up.reduce((a,b)=>a+b.qty,0);
+ return `<h1>My bookings</h1>
+ <div class="stats"><div><b>${up.length}</b><span>upcoming bookings</span></div><div><b>${up[0]?fmtD(up[0].date).split(' ').slice(0,2).join(' '):'–'}</b><span>${up[0]?'next: '+fmtT(up[0].start)+', '+up[0].qty+' laptops':'nothing booked'}</span></div><div><b>${lap}</b><span>laptops across upcoming bookings</span></div></div>
+ <div class="sec"><h2>Coming up</h2><a class="btn primary" href="#book">New booking</a></div>${bookingTable(up)}
+ <div class="sec"><h2>Past and cancelled</h2></div>${bookingTable(past,{actions:false})}`}
+
+/* ---------- booking staff: requests ---------- */
+function vRequests(){
+ const reqs=S.bookings.filter(b=>b.status==='requested'&&b.date>=today()).sort(byTime);
+ const recent=S.bookings.filter(b=>(b.status==='declined'||(b.approvedAt&&ACTIVE(b)))&&String(b.decidedAt||b.approvedAt||'')>=addDays(today(),-7)).sort((a,b)=>String(b.decidedAt||b.approvedAt).localeCompare(String(a.decidedAt||a.approvedAt))).slice(0,20);
+ const seen=new Set();
+ const rows=reqs.map(b=>{const a=avail(b.campus,b.section,b.date,toMin(b.start),toMin(b.end),b.id),fits=a.free>=b.qty;
+  const sib=b.series?reqs.filter(x=>x.series===b.series):[];const first=b.series&&!seen.has(b.series);if(b.series)seen.add(b.series);
+  return `<tr data-rid="${h(b.id)}"><td>${fmtD(b.date)}${b.series?' <span class="mute" title="Repeating request">↻</span>':''}</td><td>${h(periodName(b))}</td><td>${h(nameOf(b))}</td><td>${h(b.year)} ${h(b.cls||'')}${b.notes?`<br><span class="mute">${h(b.notes)}</span>`:''}</td><td class="num">${b.qty}</td>
+  <td class="num">${fits?a.free:`<b class="red">${a.free}</b>`}</td>
+  <td><div class="actions"><button class="btn sm primary" data-act="approve" data-id="${h(b.id)}"${fits?'':' disabled title="Not enough laptops free"'}>Approve</button><button class="btn sm ghost" data-act="decline" data-id="${h(b.id)}">Decline</button><button class="btn sm ghost" data-act="edit" data-id="${h(b.id)}">Change</button>
+  ${first&&sib.length>1?`<button class="btn sm" data-act="approveall" data-id="${h(b.id)}">Approve all ${sib.length}</button>`:''}</div>${fits?'':'<span class="note red">Not enough laptops free. Change it or decline.</span>'}</td></tr>`}).join('');
+ return `<h1>Requests</h1>
+ <div class="stats"><div class="${reqs.length?'hot':''}"><b>${reqs.length}</b><span>waiting for approval</span></div><div><b>${reqs.reduce((a,b)=>a+b.qty,0)}</b><span>laptops requested</span></div><div><b>${reqs.filter(b=>b.date<=addDays(today(),7)).length}</b><span>for the next 7 days</span></div></div>
+ ${reqs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Time</th><th>Teacher</th><th>Class</th><th class="num">Asked for</th><th class="num">Free now</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="empty">No requests waiting. New ones from teachers appear here.</p>'}
+ <div class="sec"><h2>Decided in the last week</h2></div>${bookingTable(recent,{admin:true,actions:false})}`}
+function periodName(b){const p=(cfg().periods||[]);const i=p.findIndex(x=>x.s===b.start),j=p.findIndex(x=>x.e===b.end);
+ return i>=0&&j>=0?(i===j?p[i].n:p[i].n+' – '+p[j].n):fmtT(b.start)+'–'+fmtT(b.end)}
+async function approve(b,quiet){
+ try{const r=await store.lock(b.campus+'_'+b.date,async()=>{
+   const list=await store.fresh(b.date);const curB=list.find(x=>x.id===b.id)||b;if(curB.status!=='requested')return 'gone';
+   const a=avail(b.campus,b.section,b.date,toMin(b.start),toMin(b.end),b.id,list);const alloc=allocate(a.per,b.qty,b.section);if(!alloc)return false;
+   const now=new Date().toISOString();const nb={...curB,status:'booked',alloc,approvedBy:S.me.id,approvedByName:S.me.name||'',approvedAt:now,decidedAt:now,updatedAt:now};
+   await store.saveBooking(nb);
+   if(MS&&!await stillFits(nb,b.start,b.end)){await store.saveBooking({...curB});return false}
+   return true});
+  if(!quiet)toast(r==='gone'?'Someone else has already dealt with this request.':r?`Approved: ${b.qty} laptops for ${nameOf(b)}, ${fmtD(b.date)}.`:'Not enough laptops are free for that time any more.');
+  return r===true}catch(e){if(!quiet)toast('Couldn’t approve: '+(e.message||'please try again'));return false}}
+async function decline(b){
+ const v=await ask(`Decline ${nameOf(b)}’s request for ${b.qty} laptops on ${fmtD(b.date)} (${periodName(b)})?`,[{l:'Decline request',v:1,p:1},{l:'Go back',v:0}],'Reason for the teacher (optional)');
+ if(!v)return;const now=new Date().toISOString();
+ try{await store.saveBooking({...b,status:'declined',declineReason:ASKTEXT,decidedBy:S.me.id,decidedAt:now,updatedAt:now});toast('Request declined.')}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
+
+/* ---------- availability view ---------- */
+function vAvail(){
+ const c=cfg(),A=V.avail;if(!A.date)A.date=nextDay();if(!A.campus||!c.campuses.some(x=>x.id===A.campus))A.campus=c.campuses[0]&&c.campuses[0].id;
+ if(!A.campus)return '<p class="empty">No campuses are set up yet.</p>';
+ const sec=A.sec,st=toMin(c.dayStart),en=toMin(c.dayEnd),isT=A.date===today(),n=nowMin();
+ const whole=avail(A.campus,sec,A.date,st,en);
+ let stat;
+ if(isT&&n>=st&&n<en){const a=avail(A.campus,sec,A.date,n,n+1);stat=`<div><b>${a.cap-a.free}</b><span>booked right now</span></div><div class="hot"><b>${a.free}</b><span>free right now</span></div>`}
+ else{let lo=Infinity,at=st;for(const sl of slots()){const a=avail(A.campus,sec,A.date,sl.s,sl.e);if(a.free<lo){lo=a.free;at=sl.s}}
+  stat=`<div><b>${whole.cap-lo}</b><span>booked at the busiest time (${fmtT(at)})</span></div><div class="hot"><b>${lo}</b><span>free at the busiest time</span></div>`}
+ const nb=S.bookings.filter(b=>b.date===A.date&&b.campus===A.campus&&ACTIVE(b)).length;
+ return `<h1>Laptops free, ${fmtDL(A.date)}</h1>
+ <div class="filters">
+  <div class="dnav"><button class="btn sm ghost" data-act="dprev" aria-label="Previous day">‹</button><label>Date<input type="date" id="a_date" value="${A.date}"></label><button class="btn sm ghost" data-act="dnext" aria-label="Next day">›</button></div>
+  <label${oneCampus()?' hidden':''}>Campus<select id="a_campus">${c.campuses.map(x=>opt(x.id,x.name,A.campus)).join('')}</select></label>
+  <label${Object.keys(c.years).length<2?' hidden':''}>Show laptops for<select id="a_sec">${opt('','All year levels',sec)}${Object.keys(c.years).map(k=>opt(k,k,sec)).join('')}</select></label>
+ </div>
+ <div class="stats"><div><b>${whole.total}</b><span>laptops at ${h(campName(A.campus))}</span></div><div><b>${whole.cap}</b><span>in service${whole.total>whole.cap?` (${whole.total-whole.cap} out of service)`:''}</span></div>${stat}<div><b>${nb}</b><span>bookings this day</span></div></div>
+ <p class="note">Each row shows laptops booked (dark) and still free for that ${periodOnly()?'period':'time'}. Pick one to book it.</p>
+ <div class="day">${dayRows(A.campus,sec,A.date)}</div>`}
+
+/* ---------- ICT: today ---------- */
+function vToday(){
+ const t=today(),n=nowMin(),c=cfg();
+ const out=c.campuses.map(cp=>{
+  const ts=S.trolleys.filter(x=>x.campus===cp.id);const total=ts.reduce((a,x)=>a+(x.laptops||[]).length,0);
+  const now=avail(cp.id,'',t,n,n+1),bad=ts.reduce((a,x)=>a+(x.laptops||[]).filter(l=>l.st!=='ok').length,0);
+  const todays=S.bookings.filter(b=>b.date===t&&b.campus===cp.id&&(ACTIVE(b)||b.status==='returned')).sort(byTime);
+  return `<div class="sec"><h2>${h(cp.name)}</h2><span class="mute">${todays.length} bookings today</span></div>
+  <div class="stats"><div><b>${total}</b><span>laptops</span></div><div><b>${now.cap}</b><span>in service</span></div><div><b>${now.cap-now.free}</b><span>booked now</span></div><div class="hot"><b>${now.free}</b><span>free now</span></div><div${bad?' class="hot"':''}><b>${bad}</b><span>damaged, in repair or unavailable</span></div></div>
+  <h3>Who has each trolley</h3>
+  ${ts.length?`<div class="scroll"><table class="stack"><thead><tr><th>Trolley</th><th>Ready</th><th>With now</th><th>Next today</th></tr></thead><tbody>${ts.map(tr=>{const hb=holderOf(tr.id);const nx=S.bookings.filter(b=>b.date===t&&ACTIVE(b)&&toMin(b.start)>n&&(b.alloc||[]).some(a=>a.t===tr.id)).sort(byTime)[0];
+   return `<tr><td><b>${h(tr.name)}</b><br><span class="mute">${h(tr.loc||'')}${tr.section!=='Shared'?' · '+h(tr.section):''}</span></td><td>${tr.status==='active'?okCount(tr)+' of '+(tr.laptops||[]).length:`<b class="red">${h(TSTAT[tr.status]||tr.status)}</b>`}</td><td>${hb?`<b>${h(nameOf(hb))}</b>, ${h(hb.year)} ${h(hb.cls||'')} · ${(hb.alloc.find(a=>a.t===tr.id)||{}).n} laptops until ${fmtT(hb.end)}${hb.status==='out'?' <span class="pill out">Collected</span>':''}`:'<span class="mute">In the trolley</span>'}</td><td>${nx?`${fmtT(nx.start)}, ${h(nameOf(nx))} (${h(nx.year)} ${h(nx.cls||'')})`:'<span class="mute">None</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">No trolleys at this campus yet.</p>'}
+  <h3 style="margin-top:22px">Today’s bookings</h3>${bookingTable(todays,{admin:true})}`}).join('');
+ return `<h1>Today, ${fmtDL(t)}</h1>${S.cfgSaved||S.demo?'':'<p class="bad">Booking settings haven’t been saved yet, so defaults are in use. Open Booking settings and save.</p>'}${out}`}
+
+/* ---------- ICT: all bookings ---------- */
+function allRows(){const A=V.all;const src=A.rows||S.bookings;
+ const q=A.q.toLowerCase();
+ return src.filter(b=>b.date>=A.from&&b.date<=A.to&&(!A.campus||b.campus===A.campus)&&(!A.sec||b.section===A.sec)&&(!A.year||b.year===A.year)&&
+  (A.status==='all'||(A.status==='live'?ACTIVE(b):A.status==='cancelled'?b.status==='cancelled':b.status===A.status))&&
+  (!q||(nameOf(b)+' '+b.year+' '+(b.cls||'')+' '+(b.notes||'')).toLowerCase().includes(q))).sort(byTime)}
+function vAll(){const A=V.all,c=cfg();const rows=allRows();
+ return `<div class="sec" style="margin-top:0"><h1 style="margin:0">All bookings</h1><button class="btn primary" data-act="new">New booking for a teacher</button></div>
+ <div class="filters">
+  <label>From<input type="date" id="l_from" value="${A.from}"></label><label>To<input type="date" id="l_to" value="${A.to}"></label>
+  <label${oneCampus()?' hidden':''}>Campus<select id="l_campus">${opt('','All campuses',A.campus)}${c.campuses.map(x=>opt(x.id,x.name,A.campus)).join('')}</select></label>
+  <label${Object.keys(c.years).length<2?' hidden':''}>Section<select id="l_sec">${opt('','Primary and Secondary',A.sec)}${Object.keys(c.years).map(k=>opt(k,k,A.sec)).join('')}</select></label>
+  <label>Year level<select id="l_year">${opt('','All',A.year)}${allYears().map(y=>opt(y,y,A.year)).join('')}</select></label>
+  <label>Status<select id="l_status">${[['live','Booked or collected'],['requested','Waiting for approval'],['returned','Returned'],['declined','Declined'],['cancelled','Cancelled'],['all','Everything']].map(([k,l])=>opt(k,l,A.status)).join('')}</select></label>
+  <label>Search<input id="l_q" type="search" value="${h(A.q)}" placeholder="Teacher, class, notes"></label>
+ </div>
+ <div class="actions" style="margin-bottom:14px"><button class="btn sm ghost" data-act="rng" data-r="up">Upcoming</button><button class="btn sm ghost" data-act="rng" data-r="today">Today</button><button class="btn sm ghost" data-act="rng" data-r="week">This week</button><button class="btn sm ghost" data-act="rng" data-r="past">Last 30 days</button><button class="btn sm ghost" data-act="rng" data-r="term">This term</button></div>
+ <p class="mute">${rows.length} bookings · ${rows.reduce((a,b)=>a+b.qty,0)} laptops</p>
+ ${bookingTable(rows,{admin:true})}`}
+async function loadAllRange(){const A=V.all;if(A.from<CUTOFF){A.rows=null;try{A.rows=await store.range(A.from,A.to)}catch(e){toast('Couldn’t load older bookings.')}}else A.rows=null;render()}
+
+/* ---------- ICT: devices ---------- */
+let SELT=null;
+function vDevices(){const c=cfg(),ts=S.trolleys;
+ if(SELT!=='new'&&!ts.some(t=>t.id===SELT))SELT=ts[0]?ts[0].id:'new';
+ const t=ts.find(x=>x.id===SELT);
+ const list=ts.map(x=>{const iss=S.issues.filter(i=>i.trolleyId===x.id&&i.status!=='fixed').length;
+  return `<button class="tl${x.id===SELT?' on':''}${x.status!=='active'?' off':''}" data-act="selt" data-t="${h(x.id)}"><b>${h(x.name)}</b><span>${okCount(x)} of ${(x.laptops||[]).length} ready${x.status!=='active'?' · '+h(TSTAT[x.status]||x.status):''}${iss?` · ${iss} issue${iss>1?'s':''}`:''}</span></button>`}).join('');
+ return `<h1>Devices</h1><p class="note">Pick a trolley to rename it, add devices or change a device’s status. Changes save as you make them. A device that isn’t “Ready” can’t be booked.</p>
+ <div class="dv"><div class="tlist" role="list">${list}<button class="tl add${SELT==='new'?' on':''}" data-act="selt" data-t="new"><b>+ Add a trolley</b><span>New trolley or set of devices</span></button></div>
+ <div>${t?trolleyEditor(t):newTrolleyForm()}</div></div>`}
+function newTrolleyForm(){const c=cfg();
+ return `<div class="set"><h2>Add a trolley</h2>
+ <div class="row"><label>Trolley name<input id="n_name" placeholder="e.g. Trolley D"></label><label>Where it’s kept<input id="n_loc" placeholder="e.g. Library"></label>
+ <label${oneCampus()?' hidden':''}>Campus<select id="n_campus">${c.campuses.map(x=>opt(x.id,x.name,'')).join('')}</select></label></div>
+ <div class="row"><label>Devices to add now<input id="n_count" type="number" min="0" max="200" value="0"></label><label>Asset tag start <span class="mute">(numbered from 01)</span><input id="n_prefix" placeholder="e.g. YP-D-"></label></div>
+ <p class="note" style="margin-top:-6px">You can also add devices one at a time after creating the trolley.</p>
+ <button class="btn primary" data-act="addtro">Create trolley</button></div>`}
+function trolleyEditor(t){const c=cfg(),hb=holderOf(t.id),L=t.laptops||[];
+ const iss=S.issues.filter(i=>i.trolleyId===t.id&&i.status!=='fixed');
+ return `<div class="set" data-tid="${h(t.id)}">
+ <div class="row"><label>Trolley name<input data-f="name" value="${h(t.name)}"></label><label>Where it’s kept<input data-f="loc" value="${h(t.loc||'')}"></label>
+ <label${oneCampus()?' hidden':''}>Campus<select data-f="campus">${c.campuses.map(x=>opt(x.id,x.name,t.campus)).join('')}</select></label>
+ <label>Trolley status<select data-f="status">${Object.entries(TSTAT).map(([k,l])=>opt(k,l,t.status)).join('')}</select></label></div>
+ <p><b>${okCount(t)} of ${L.length} devices ready.</b> ${hb?`With <b>${h(nameOf(hb))}</b> (${h(hb.year)} ${h(hb.cls||'')}) until ${fmtT(hb.end)}.`:'<span class="mute">In the trolley now.</span>'}${iss.length?` <a href="#ict-issues">${iss.length} open issue${iss.length>1?'s':''}</a>`:''}</p>
+ ${L.length?`<div class="scroll"><table class="stack devt"><thead><tr><th>Device name or asset tag</th><th>Serial number</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody>
+ ${L.map((l,i)=>`<tr class="${l.st!=='ok'?'bad-row':''}"><td><input data-l="${i}" data-lf="tag" value="${h(l.tag)}" aria-label="Name of device ${i+1}"></td><td><input data-l="${i}" data-lf="sn" value="${h(l.sn||'')}" aria-label="Serial number"></td>
+ <td><select data-l="${i}" data-lf="st" aria-label="Status">${Object.entries(STATUSES).map(([k,v])=>opt(k,v,l.st)).join('')}</select></td><td><input data-l="${i}" data-lf="note" value="${h(l.note||'')}" placeholder="—" aria-label="Notes"></td>
+ <td><button class="x" data-act="rmlap" data-i="${i}" aria-label="Remove ${h(l.tag)}">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No devices in this trolley yet.</p>'}
+ <h3 style="margin-top:20px">Add devices</h3>
+ <div class="addrow"><label>Device name or asset tag<input id="d_tag" placeholder="${h(nextTag(t))}"></label><label>Serial number <span class="mute">(optional)</span><input id="d_sn"></label><button class="btn primary" data-act="adddev">Add device</button></div>
+ <div class="addrow"><label>Or add several, numbered on from the last<input id="d_n" type="number" min="1" max="100" value="5"></label><button class="btn" data-act="addmany">Add devices</button></div>
+ <div class="actions" style="margin-top:18px"><button class="btn sm ghost" data-act="allok">Mark all ready</button><button class="btn sm ghost" data-act="deltro">Remove this trolley</button></div></div>`}
+function nextTag(t,k=1){const L=t.laptops||[];const last=L.length?L[L.length-1].tag:(t.name.replace(/\W+/g,'').toUpperCase().slice(0,8)+'-00');const mm=String(last).match(/^(.*?)(\d+)$/);
+ return mm?mm[1]+String(+mm[2]+k).padStart(mm[2].length,'0'):last+'-'+(k+1)}
+async function trolleyEdit(el){const card=el.closest('[data-tid]');const t=clone(S.trolleys.find(x=>x.id===card.dataset.tid));if(!t)return;
+ if(el.dataset.f){const v=el.value.trim();if(el.dataset.f==='name'&&!v){el.value=t.name;return toast('The trolley needs a name.')}t[el.dataset.f]=v}
+ else if(el.dataset.lf){const i=+el.dataset.l,f=el.dataset.lf,v=el.value.trim();if(f==='tag'&&!v){el.value=t.laptops[i].tag;return toast('Each device needs a name or tag.')}t.laptops[i][f]=v}
+ else return;
+ try{await store.saveTrolley(t)}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
+
+/* ---------- teachers: report a device problem ---------- */
+let RP={t:null};
+function vReport(){const ts=S.trolleys;if(!RP.t||!ts.some(x=>x.id===RP.t))RP.t=ts[0]&&ts[0].id;
+ const t=ts.find(x=>x.id===RP.t);
+ const my=S.issues.filter(i=>i.by&&i.by===S.me.id).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+ return `<h1>Report a device problem</h1><div class="grid2">
+ <form id="rf" class="card" novalidate>
+ <p class="note" style="margin-top:0">Tell ICT which laptop has a problem. You’ll see their progress here.</p>
+ <label>Trolley<select id="r_t">${ts.map(x=>opt(x.id,x.name,RP.t)).join('')}</select></label>
+ <label>Device<select id="r_d"><option value="">Not sure, or the whole trolley</option>${t?(t.laptops||[]).map(l=>opt(l.tag,l.tag+(l.st!=='ok'?' ('+STATUSES[l.st]+')':''),'')).join(''):''}</select></label>
+ <fieldset><legend>What’s wrong?</legend><div class="seg">${ISSUE_TYPES.map((x,i)=>`<label><input type="radio" name="itype" value="${h(x)}"${i===0?' checked':''}><span>${h(x)}</span></label>`).join('')}</div></fieldset>
+ <label>Details<textarea id="r_desc" rows="4" placeholder="What happened? Any error message?"></textarea></label>
+ <label class="chk"><input type="checkbox" id="r_urg">This is stopping a class using it</label>
+ <div class="actions"><button type="submit" class="btn primary">Send to ICT</button></div></form>
+ <aside class="card"><h2>Your reports</h2>${my.length?`<table class="stack"><thead><tr><th>Sent</th><th>Device</th><th>Problem</th><th>Status</th></tr></thead><tbody>${my.map(i=>`<tr><td>${fmtD(String(i.createdAt).slice(0,10))}</td><td>${h(i.tag||'Whole trolley')}<br><span class="mute">${h(trolleyName(i.trolleyId))}</span></td><td>${h(i.type)}${i.note?`<br><span class="mute">ICT: ${h(i.note)}</span>`:''}</td><td><span class="pill ${i.status==='fixed'?'returned':i.status==='progress'?'now':''}">${h(ISTAT[i.status]||i.status)}</span></td></tr>`).join('')}</tbody></table>`:'<p class="empty">You haven’t reported any problems.</p>'}</aside></div>`}
+async function sendReport(){
+ const desc=$('#r_desc').value.trim(),type=(document.querySelector('input[name=itype]:checked')||{}).value||'Other';
+ if(!RP.t)return toast('There are no trolleys set up yet.');
+ if(type==='Other'&&!desc)return toast('Please describe the problem.');
+ const now=new Date().toISOString();
+ const x={id:'i'+uid(),trolleyId:RP.t,tag:$('#r_d').value,type,desc,urgent:$('#r_urg').checked,by:S.me.id,byName:S.me.name||'',createdAt:now,updatedAt:now,status:'open',note:''};
+ try{await store.saveIssue(x);toast('Thanks, ICT has your report.');render()}catch(e){toast('Couldn’t send: '+(e.message||'please try again'))}}
+
+/* ---------- ICT: device issues ---------- */
+let IV={st:'active'};
+function vIssues(){
+ const all=[...S.issues].sort((a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||String(b.createdAt).localeCompare(String(a.createdAt)));
+ const rows=all.filter(i=>IV.st==='all'||(IV.st==='active'?i.status!=='fixed':i.status===IV.st));
+ const n=k=>S.issues.filter(i=>i.status===k).length;
+ const dev=i=>{const t=S.trolleys.find(x=>x.id===i.trolleyId);return t&&(t.laptops||[]).find(l=>l.tag===i.tag)};
+ return `<h1>Device issues</h1>
+ <div class="stats"><div class="${n('open')?'hot':''}"><b>${n('open')}</b><span>new</span></div><div><b>${n('progress')}</b><span>being fixed</span></div><div><b>${n('fixed')}</b><span>fixed</span></div></div>
+ <div class="filters"><label>Show<select id="iv_st">${[['active','New and being fixed'],['open','New'],['progress','Being fixed'],['fixed','Fixed'],['all','Everything']].map(([k,l])=>opt(k,l,IV.st)).join('')}</select></label></div>
+ ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Reported</th><th>Device</th><th>Problem</th><th>By</th><th>Status</th><th>Note for the teacher</th><th></th></tr></thead><tbody>
+ ${rows.map(i=>{const d=dev(i);return `<tr data-iid="${h(i.id)}"><td>${fmtD(String(i.createdAt).slice(0,10))}${i.urgent?'<br><b class="red">Urgent</b>':''}</td><td><b>${h(i.tag||'Whole trolley')}</b><br><span class="mute">${h(trolleyName(i.trolleyId))}${d&&d.st!=='ok'?' · '+h(STATUSES[d.st]):''}</span></td>
+ <td>${h(i.type)}${i.desc?`<br><span class="mute">${h(i.desc)}</span>`:''}</td><td>${h(i.byName||S.names[i.by]||(i.by===S.me.id?S.me.name:'')||'Teacher')}</td>
+ <td><select data-if="status" aria-label="Status">${Object.entries(ISTAT).map(([k,v])=>opt(k,v,i.status)).join('')}</select></td><td><input data-if="note" value="${h(i.note||'')}" placeholder="e.g. Sent for repair" aria-label="Note for the teacher"></td>
+ <td>${d?(d.st==='ok'?`<button class="btn sm" data-act="devout">Take out of service</button>`:`<button class="btn sm ghost" data-act="devok">Mark device ready</button>`):''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">No device issues to show.</p>'}`}
+async function issueEdit(el){const tr=el.closest('[data-iid]');const x=clone(S.issues.find(i=>i.id===tr.dataset.iid)||{});if(!x.id)return;
+ x[el.dataset.if]=el.value.trim();x.updatedAt=new Date().toISOString();
+ try{await store.saveIssue(x)}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
+async function setDevice(issueId,st){const i=S.issues.find(x=>x.id===issueId);if(!i)return;const t=clone(S.trolleys.find(x=>x.id===i.trolleyId)||{});const l=(t.laptops||[]).find(x=>x.tag===i.tag);if(!l)return;
+ l.st=st;try{await store.saveTrolley(t);if(st!=='ok'&&i.status==='open')await store.saveIssue({...i,status:'progress',updatedAt:new Date().toISOString()});toast(st==='ok'?`${l.tag} is ready to book again.`:`${l.tag} is out of service and can’t be booked.`)}catch(e){toast('Couldn’t save: '+(e.message||''))}}
+
+/* ---------- users: preview logins (username + password) or Microsoft 365 roles by email ---------- */
+const ROLES={teacher:'Teacher',staff:'Booking staff',admin:'ICT administrator'};
+const DEMO_USERS=[{u:'admin',p:'admin',name:'Admin staff',role:'staff'},{u:'teacher',p:'teacher2027',name:'Teacher',role:'teacher'},{u:'ybradmin',p:'ybraadmin',name:'ICT administrator',role:'admin'}];
+function demoUsers(){let x=null;try{x=JSON.parse(localStorage.getItem('lb_demo_users')||'null')}catch(e){}
+ if(!Array.isArray(x)||!x.length)return clone(DEMO_USERS);
+ for(const d of DEMO_USERS)if(!x.some(y=>String(y.u).toLowerCase()===d.u))x.push(clone(d));
+ if(!x.some(y=>y.role==='admin'))x.push(clone(DEMO_USERS[2]));return x}
+function saveDemoUsers(list){S.users=list;try{localStorage.setItem('lb_demo_users',JSON.stringify(list))}catch(e){}}
+function demoLogin(u){S.me={id:u.u,name:u.name||u.u};S.canAdmin=u.role==='admin';S.canStaff=u.role!=='teacher';setRole(u.role);try{localStorage.setItem('lb_demo_user',u.u)}catch(e){}}
+const LOGINS={'teacher-login':{role:'teacher',t:'Teachers',d:'Check availability, request laptops for your class and report device problems.'},
+ 'staff-login':{role:'staff',t:'Booking staff',d:'Approve teachers’ requests, book laptops and see who has each trolley.'},
+ 'ict-login':{role:'admin',t:'ICT administrators',d:'Devices, device issues, reports, users and booking settings.'}};
+function loginForm(){
+ const k=location.hash.slice(1),L=LOGINS[k];
+ if(!L)return `<h1>Sign in</h1><p class="note" style="margin-top:-6px">Choose your sign-in.</p>
+ <div class="cols" style="margin-top:20px">${Object.entries(LOGINS).map(([key,x])=>`<a class="set pick" href="#${key}"><h2>${x.t}</h2><p>${x.d}</p><span class="btn primary">${x.t} sign in</span></a>`).join('')}</div>`;
+ return `<p><a href="#" class="back">‹ All sign-ins</a></p><h1>${L.t} sign in</h1><form id="lf" class="set" style="max-width:420px" novalidate data-role="${L.role}">
+ <label>Username<input id="l_u" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+ <label>Password<input id="l_p" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+ <label class="chk"><input type="checkbox" id="l_show">Show password</label>
+ <p class="bad" id="l_err" hidden>That username and password don’t match.</p>
+ <button class="btn primary" type="submit">Sign in</button>
+ <p class="note" style="margin:18px 0 6px">Preview accounts: tap one to fill it in.</p>
+ <div class="actions">${DEMO_USERS.map((d,i)=>`<button type="button" class="btn sm ghost" data-fill="${i}">${h(ROLES[d.role])}</button>`).join('')}</div></form>`}
+function bindLogin(){const f=$('#lf');if(!f)return;$('#l_u').focus();$('#l_show').onchange=e=>{$('#l_p').type=e.target.checked?'text':'password'};
+ f.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{const d=DEMO_USERS[+b.dataset.fill];$('#l_u').value=d.u;$('#l_p').value=d.p;$('#l_err').hidden=true});
+ f.addEventListener('submit',e=>{e.preventDefault();const nz=v=>String(v||'').toLowerCase().replace(/[^a-z0-9@._-]/g,'');const u=nz($('#l_u').value),pw=nz($('#l_p').value);
+  const hit=[...S.users,...DEMO_USERS].find(x=>nz(x.u)===u&&nz(x.p)===pw);
+  const err=$('#l_err');
+  if(!hit){err.textContent='That username and password don’t match.';err.hidden=false;$('#l_p').select();return}
+  demoLogin(hit);location.hash=hit.role==='staff'?'ict-requests':hit.role==='admin'?'ict-today':'book';render()})}
+function vUsers(){
+ if(S.demo){const L=S.users;
+  return `<h1>Users</h1><p class="note">Everyone who can sign in, and what they can do. Changes save as you make them.</p>
+  <div class="scroll"><table class="stack devt"><thead><tr><th>Name</th><th>Username</th><th>Password</th><th>Access</th><th></th></tr></thead><tbody>
+  ${L.map((x,i)=>`<tr><td><input data-u="${i}" data-uf="name" value="${h(x.name||'')}" aria-label="Name"></td><td><input data-u="${i}" data-uf="u" value="${h(x.u)}" aria-label="Username" autocapitalize="none"></td><td><input data-u="${i}" data-uf="p" value="${h(x.p)}" aria-label="Password"></td>
+  <td><select data-u="${i}" data-uf="role" aria-label="Access">${Object.entries(ROLES).map(([k,v])=>opt(k,v,x.role)).join('')}</select></td><td><button class="x" data-act="rmuser" data-i="${i}" aria-label="Remove ${h(x.u)}">×</button></td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin-top:22px">Add a user</h3>
+  <div class="row"><label>Name<input id="nu_name" placeholder="e.g. Rachel Cohen"></label><label>Username<input id="nu_u" autocapitalize="none"></label><label>Password<input id="nu_p"></label><label>Access<select id="nu_role">${Object.entries(ROLES).map(([k,v])=>opt(k,v,'teacher')).join('')}</select></label></div>
+  <button class="btn primary" data-act="adduser">Add user</button>
+  <p class="note" style="margin-top:22px">Preview only: these logins are kept in this browser. In the Microsoft 365 version, people sign in with their school Microsoft account and you choose here who is booking staff or ICT.</p>`}
+ const c=cfg(),rows=[...(c.admins||[]).map(e=>({e,r:'admin'})),...(c.staff||[]).filter(e=>!(c.admins||[]).includes(e)).map(e=>({e,r:'staff'}))];
+ return `<h1>Users</h1><p class="note">Anyone on staff can sign in as a teacher with their school Microsoft account. Add people here to make them booking staff or ICT administrators.</p>
+ ${rows.length?`<table class="stack devt"><thead><tr><th>School email</th><th>Access</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td>${h(x.e)}${x.e===S.me.id?' <span class="mute">(you)</span>':''}</td><td><select data-ue="${h(x.e)}" aria-label="Access">${opt('staff',ROLES.staff,x.r)}${opt('admin',ROLES.admin,x.r)}</select></td><td><button class="x" data-act="rmemail" data-e="${h(x.e)}" aria-label="Remove ${h(x.e)}">×</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No one added yet.</p>'}
+ <h3 style="margin-top:22px">Add someone</h3><div class="addrow"><label>School email<input id="ne_e" type="email" placeholder="name@school.edu.au"></label><label>Access<select id="ne_r">${opt('staff',ROLES.staff,'staff')}${opt('admin',ROLES.admin,'')}</select></label><button class="btn primary" data-act="addemail">Add</button></div>`}
+async function setEmailRole(email,role){const c=clone(cfg());email=String(email).trim().toLowerCase();
+ c.admins=(c.admins||[]).filter(x=>x!==email);c.staff=(c.staff||[]).filter(x=>x!==email);
+ if(role==='admin')c.admins.push(email);else if(role==='staff')c.staff.push(email);
+ if(!c.admins.length)return toast('Keep at least one ICT administrator.');
+ if(email===S.me.id&&role!=='admin'&&!await ask('You’re taking away your own ICT administrator access.',[{l:'Continue',v:1,p:1},{l:'Go back',v:0}]))return render();
+ try{await store.saveCfg(c);toast('Saved.');render()}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
+function userEdit(el){const L=clone(S.users),i=+el.dataset.u,f=el.dataset.uf;let v=el.value.trim();if(f==='u')v=v.toLowerCase();
+ if((f==='u'||f==='p')&&!v){el.value=L[i][f];return toast('Username and password can’t be empty.')}
+ if(f==='u'&&L.some((x,j)=>j!==i&&x.u===v)){el.value=L[i].u;return toast('That username is already taken.')}
+ const was=L[i].role;L[i][f]=v;
+ if(f==='role'&&!L.some(x=>x.role==='admin')){el.value=was;return toast('Keep at least one ICT administrator.')}
+ saveDemoUsers(L);if(L[i].u===S.me.id||was!==L[i].role)toast('Saved.')}
+
+/* ---------- ICT: classes ---------- */
+function vClasses(){const c=cfg().classes||{};
+ return `<h1>Classes</h1><p class="note">Teachers pick their class from this list when they request laptops. Changes save straight away. Year levels are set in Booking settings.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Year level</th><th>Classes</th><th>Add a class</th></tr></thead><tbody>
+ ${allYears().map(y=>`<tr><td><b>${h(y)}</b></td><td><div class="chips">${(c[y]||[]).map(k=>`<span class="chip">${h(k)}<button data-act="rmcls" data-y="${h(y)}" data-c="${h(k)}" aria-label="Remove ${h(k)}">×</button></span>`).join('')||'<span class="mute">None yet</span>'}</div></td>
+ <td><div class="addrow" style="grid-template-columns:minmax(0,1fr) auto;margin:0"><input data-ny="${h(y)}" placeholder="e.g. ${h(y==='Prep'?'PC':y.replace('Year ','')+'C')}" aria-label="New class for ${h(y)}"><button class="btn sm" data-act="addcls" data-y="${h(y)}">Add</button></div></td></tr>`).join('')}
+ </tbody></table></div>`}
+async function editClasses(y,fn){const c=clone(cfg());c.classes=c.classes||{};c.classes[y]=fn(c.classes[y]||[]).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ try{await store.saveCfg(c);render()}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
+
+/* ---------- ICT: reports ---------- */
+function vReports(){const R=V.rep,c=cfg();
+ if(!R.from){const tm=termOf(today());R.from=tm?tm.s:addDays(today(),-30);R.to=tm?tm.e:today()}
+ const head=`<h1>Usage reports</h1><div class="filters"><label>From<input type="date" id="r_from" value="${R.from}"></label><label>To<input type="date" id="r_to" value="${R.to}"></label>
+ <label${oneCampus()?' hidden':''}>Campus<select id="r_campus">${opt('','All campuses',R.campus)}${c.campuses.map(x=>opt(x.id,x.name,R.campus)).join('')}</select></label>
+ <button class="btn primary" data-act="run" style="margin-bottom:14px">Run report</button></div>
+ <div class="actions" style="margin-bottom:14px">${(c.terms||[]).map((t,i)=>`<button class="btn sm ghost" data-act="rterm" data-i="${i}">${h(t.n)}</button>`).join('')}</div>`;
+ if(!R.data)return head+'<p class="empty">Loading…</p>';
+ const rows=R.data.filter(b=>(!R.campus||b.campus===R.campus));
+ const used=rows.filter(b=>ACTIVE(b)||b.status==='returned'),cx=rows.filter(b=>b.status==='cancelled').length;
+ const lh=b=>b.qty*(toMin(b.end)-toMin(b.start))/60;
+ let days=0;for(let d=R.from;d<=R.to;d=addDays(d,1))if(dow(d)%6!==0)days++;
+ const dayH=(toMin(c.dayEnd)-toMin(c.dayStart))/60;
+ const capOf=cid=>S.trolleys.filter(t=>t.campus===cid).reduce((a,t)=>a+okCount(t),0);
+ const camps=c.campuses.filter(x=>!R.campus||x.id===R.campus);
+ const capH=camps.reduce((a,x)=>a+capOf(x.id),0)*dayH*days;
+ const totH=used.reduce((a,b)=>a+lh(b),0);
+ const group=(key)=>{const m={};for(const b of used){const k=key(b);m[k]=(m[k]||{n:0,h:0,l:0});m[k].n++;m[k].h+=lh(b);m[k].l+=b.qty}return Object.entries(m).sort((a,b)=>b[1].h-a[1].h)};
+ const bars=(arr,fmt,red)=>{const mx=Math.max(1,...arr.map(x=>x[1]));return arr.map(([k,v,s])=>`<div class="hb"><span>${h(k)}</span><span class="t"><i class="${red&&red(v)?'r':''}" style="width:${(v/mx*100).toFixed(1)}%"></i></span><b>${fmt(v)}${s?` <span class="mute" style="font-weight:400">${s}</span>`:''}</b></div>`).join('')||'<p class="empty">No bookings in this range.</p>'};
+ const byYear=group(b=>b.year).sort((a,b)=>allYears().indexOf(a[0])-allYears().indexOf(b[0]));
+ const byT=group(b=>nameOf(b)).slice(0,12);
+ const util=camps.map(x=>{const hh=used.filter(b=>b.campus===x.id).reduce((a,b)=>a+lh(b),0),cap=capOf(x.id)*dayH*days;return[x.name,cap?hh/cap*100:0]});
+ const hours=[];for(let m=Math.floor(toMin(c.dayStart)/60)*60;m<toMin(c.dayEnd);m+=60){let s=0;for(const b of used){const o=Math.max(0,Math.min(toMin(b.end),m+60)-Math.max(toMin(b.start),m));s+=b.qty*o/60}hours.push([fmtT(m),days?s/days:0])}
+ const wd=['Mon','Tue','Wed','Thu','Fri'].map((d,i)=>[d,used.filter(b=>dow(b.date)===i+1).reduce((a,b)=>a+lh(b),0)]);
+ const outNow=S.trolleys.filter(t=>!R.campus||t.campus===R.campus).flatMap(t=>(t.laptops||[]).filter(l=>l.st!=='ok').map(l=>({t,l})));
+ return head+`<div class="stats"><div><b>${used.length}</b><span>bookings</span></div><div><b>${Math.round(totH).toLocaleString()}</b><span>laptop-hours booked</span></div><div class="hot"><b>${capH?Math.round(totH/capH*100):0}%</b><span>of available laptop-hours used</span></div><div><b>${new Set(used.map(b=>b.teacherId||b.teacherName)).size}</b><span>teachers booked</span></div><div><b>${cx}</b><span>cancelled</span></div></div>
+ <div class="cols"><div><h3>Laptop-hours by year level</h3>${bars(byYear.map(([k,v])=>[k,v.h,v.n+(v.n===1?' booking':' bookings')]),v=>Math.round(v))}</div>
+ <div><h3>Average laptops in use, by hour</h3>${bars(hours,v=>Math.round(v))}</div>
+ <div><h3>Use of each campus’s laptops</h3>${bars(util,v=>Math.round(v)+'%',v=>v>80)}</div>
+ <div><h3>Laptop-hours by weekday</h3>${bars(wd,v=>Math.round(v))}</div>
+ <div><h3>Teachers who booked most</h3>${bars(byT.map(([k,v])=>[k,v.h,v.n+(v.n===1?' booking':' bookings')]),v=>Math.round(v)+' h')}</div>
+ <div><h3>Out of service now (${outNow.length})</h3>${outNow.length?`<table class="stack"><thead><tr><th>Laptop</th><th>Trolley</th><th>Status</th></tr></thead><tbody>${outNow.map(x=>`<tr><td>${h(x.l.tag)}</td><td>${h(x.t.name)}</td><td>${h(STATUSES[x.l.st])}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Every laptop is ready.</p>'}</div></div>
+ <div class="sec"><h2>Booking history</h2><button class="btn" data-act="csv">Copy as CSV</button></div>
+ ${bookingTable(rows.sort(byTime),{admin:true,actions:false})}`}
+async function runReport(){const R=V.rep;if(R.busy)return;R.busy=true;R.data=null;if(cur()==='ict-reports')render();try{R.data=await store.range(R.from,R.to)}catch(e){R.data=[];toast('Couldn’t load bookings for the report.')}R.busy=false;if(cur()==='ict-reports')render()}
+function csv(){const R=V.rep;const rows=(R.data||[]).filter(b=>!R.campus||b.campus===R.campus).sort(byTime);
+ const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ return [['Date','Start','End','Campus','Section','Year level','Class','Teacher','Laptops','Trolleys','Status','Notes'].join(','),...rows.map(b=>[b.date,b.start,b.end,campName(b.campus),b.section,b.year,b.cls,nameOf(b),b.qty,(b.alloc||[]).map(a=>trolleyName(a.t)+' x'+a.n).join('; '),b.status,b.notes].map(q).join(','))].join('\n')}
+
+/* ---------- ICT: settings ---------- */
+let D=null;
+function vSettings(){if(!D)D=clone(cfg());
+ const sl=[5,10,15,20,30,60];
+ const per=`<div class="set"><h2>Booking periods</h2><p class="note">Teachers book laptops by period. Change the names and times here; recess and lunch are simply left out.</p>${(D.periods||[]).map((p,i)=>`<div class="r"><label>Name<input data-k="periods.${i}.n" value="${h(p.n)}"></label><label>Start<input type="time" data-k="periods.${i}.s" value="${h(p.s)}"></label><label>End<input type="time" data-k="periods.${i}.e" value="${h(p.e)}"></label><button class="x" data-act="rm" data-p="periods" data-i="${i}" aria-label="Remove ${h(p.n)}">×</button></div>`).join('')}
+  <button class="btn sm" data-act="add" data-p="periods">Add period</button></div>`;
+ return `<h1>Booking settings</h1><p class="note">Teachers see the changes as soon as you save.</p>
+ <div class="cols">${per}
+ <div class="set"><h2>School</h2><label>Name shown at the top<input data-k="school" value="${h(D.school)}"></label>
+  <p class="note">Who can sign in as booking staff or ICT is set under <a href="#ict-users">Users</a>.</p>
+  <h3>Campuses</h3>${D.campuses.map((c,i)=>`<div class="r r2"><label>Campus ${i+1}<input data-k="campuses.${i}.name" value="${h(c.name)}"></label>${D.campuses.length>1?`<button class="x" data-act="rm" data-p="campuses" data-i="${i}" aria-label="Remove ${h(c.name)}">×</button>`:'<span></span>'}</div>`).join('')}
+  <button class="btn sm" data-act="add" data-p="campuses">Add campus</button>
+  <h3 style="margin-top:20px">Year levels</h3>${Object.keys(D.years).map(k=>`<label>${h(k)} (one per line)<textarea data-y="${h(k)}" rows="7">${h(D.years[k].join('\n'))}</textarea></label>`).join('')}</div>
+ <div class="set"><h2>Terms</h2><p class="note">Used for “weekly for the term” bookings and reports.</p>${(D.terms||[]).map((p,i)=>`<div class="r"><label>Name<input data-k="terms.${i}.n" value="${h(p.n)}"></label><label>Starts<input type="date" data-k="terms.${i}.s" value="${h(p.s)}"></label><label>Ends<input type="date" data-k="terms.${i}.e" value="${h(p.e)}"></label><button class="x" data-act="rm" data-p="terms" data-i="${i}" aria-label="Remove ${h(p.n)}">×</button></div>`).join('')}
+  <button class="btn sm" data-act="add" data-p="terms">Add term</button></div>
+ <div class="set"><h2>Other booking options</h2><p class="note">Off by default, so bookings are by period only.</p>
+  <label class="chk"><input type="checkbox" data-k="allowCustom"${D.allowCustom?' checked':''}>Allow custom start and finish times</label>
+  <label class="chk"><input type="checkbox" data-k="allowFull"${D.allowFull?' checked':''}>Allow full-day bookings</label>
+  <label>Set lengths in minutes <span class="mute">(leave empty for none)</span><input data-k="durations" value="${h((D.durations||[]).join(', '))}" placeholder="e.g. 30, 60"></label>
+  <div class="row"><label>School day starts<input type="time" data-k="dayStart" value="${h(D.dayStart)}"></label><label>School day ends<input type="time" data-k="dayEnd" value="${h(D.dayEnd)}"></label></div>
+  <label>Teachers can book up to this many days ahead<input type="number" min="1" data-k="aheadDays" data-n="1" value="${h(D.aheadDays)}"></label></div>
+ </div>
+ <div class="actions"><button class="btn primary" data-act="savecfg">Save settings</button><button class="btn ghost" data-act="resetcfg">Discard changes</button></div>`}
+function setPath(o,p,v){const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=v}
+function settingsInput(el){
+ if(el.dataset.a2){D.staff=el.value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@'));return}
+ if(el.dataset.a){D.admins=el.value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@'));return}
+ if(el.dataset.y){D.years[el.dataset.y]=el.value.split('\n').map(s=>s.trim()).filter(Boolean);return}
+ const k=el.dataset.k;if(!k)return;
+ let v=el.type==='checkbox'?el.checked:el.value;
+ if(k==='durations')v=el.value.split(/[ ,;]+/).map(Number).filter(n=>n>0&&n<=24*60);
+ else if(el.dataset.n)v=+v;
+ setPath(D,k,v)}
+async function saveSettings(){
+ if(!S.demo){if(!(D.admins||[]).length)return toast('Keep at least one ICT administrator.');
+  if(!(D.admins||[]).includes(S.me.id)&&!await ask('You’ve removed your own email from the ICT administrators. You’ll lose admin access when you save.',[{l:'Save anyway',v:1,p:1},{l:'Go back',v:0}]))return}
+ if(!(toMin(D.dayEnd)>toMin(D.dayStart)))return toast('The school day must end after it starts.');
+ if(!D.campuses.length||D.campuses.some(c=>!c.name.trim()))return toast('Every campus needs a name.');
+ if((D.periods||[]).some(p=>!(toMin(p.e)>toMin(p.s))))return toast('Each period must end after it starts.');
+ if(!(D.periods||[]).length&&!D.allowCustom&&!D.allowFull&&!(D.durations||[]).length)return toast('Add at least one period, or turn on another booking option.');
+ D.periods.sort((a,b)=>toMin(a.s)-toMin(b.s));D.terms.sort((a,b)=>a.s.localeCompare(b.s));
+ try{await store.saveCfg(D);D=null;toast('Settings saved.');render()}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
+
+/* ---------- events ---------- */
+const AFTER={
+ book(){const f=$('#bf');f.addEventListener('input',dyn);f.addEventListener('change',dyn);f.addEventListener('submit',e=>{e.preventDefault();submitBooking()});
+  const x=$('#f_x');if(x)x.onclick=()=>{F=null;history.back()};
+  const t=$('#f_teacher');if(t){t.addEventListener('focus',()=>teacherSearch(''));t.addEventListener('input',()=>teacherSearch(t.value))}
+  $('#bp').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const m=b.dataset.t;
+   if(b.dataset.p!=null&&F.mode==='period'){$('#f_p1').value=b.dataset.p;$('#f_p2').value=b.dataset.p;dyn();$('#bf').scrollIntoView({behavior:'smooth',block:'start'});return}
+   if(F.mode==='dur'){const s=$('#f_start');if(![...s.options].some(o=>o.value===m))s.add(new Option(fmtT(m),m));s.value=m}
+   else if(F.mode==='custom'){const len=Math.max(30,toMin(F.e)-toMin(F.s));$('#f_s').value=m;$('#f_e').value=fromMin(Math.min(toMin(m)+len,toMin(cfg().dayEnd)))}
+   else{const d=$('input[name=mode][value=dur]')||$('input[name=mode][value=custom]');if(d){d.checked=true;dyn();if(F.mode==='dur')$('#f_start').value=m;else{$('#f_s').value=m;$('#f_e').value=fromMin(toMin(m)+60)}}}
+   dyn();$('#bf').scrollIntoView({behavior:'smooth',block:'start'})});
+  dyn()},
+ availability(){const A=V.avail;
+  $('#a_date').onchange=e=>{if(e.target.value){A.date=e.target.value;render()}};
+  $('#a_campus').onchange=e=>{A.campus=e.target.value;render()};$('#a_sec').onchange=e=>{A.sec=e.target.value;render()}},
+ 'ict-bookings'(){const A=V.all;
+  const m={l_from:'from',l_to:'to',l_campus:'campus',l_sec:'sec',l_year:'year',l_status:'status'};
+  for(const[id,k]of Object.entries(m))$('#'+id).onchange=e=>{if(!e.target.value&&(k==='from'||k==='to'))return;A[k]=e.target.value;if(k==='from'||k==='to')loadAllRange();else render()};
+  let qt;$('#l_q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{A.q=e.target.value;render();const q=$('#l_q');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}},
+ 'ict-reports'(){const R=V.rep;$('#r_from').onchange=e=>R.from=e.target.value;$('#r_to').onchange=e=>R.to=e.target.value;$('#r_campus').onchange=e=>{R.campus=e.target.value;render()};if(!R.data)runReport()},
+ 'ict-classes'(){$('#main').querySelectorAll('[data-ny]').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.nextElementSibling.click()}}))},
+ 'ict-users'(){$('#main').querySelectorAll('[data-uf]').forEach(el=>el.addEventListener('change',()=>userEdit(el)));$('#main').querySelectorAll('[data-ue]').forEach(el=>el.addEventListener('change',()=>setEmailRole(el.dataset.ue,el.value)))},
+ 'ict-devices'(){$('#main').querySelectorAll('[data-tid] input[data-f],[data-tid] select[data-f],[data-tid] [data-lf]').forEach(el=>el.addEventListener('change',()=>trolleyEdit(el)))},
+ report(){$('#r_t').onchange=e=>{RP.t=e.target.value;const t=S.trolleys.find(x=>x.id===RP.t);$('#r_d').innerHTML='<option value="">Not sure, or the whole trolley</option>'+(t?(t.laptops||[]).map(l=>opt(l.tag,l.tag,'')).join(''):'')};
+  $('#rf').addEventListener('submit',e=>{e.preventDefault();sendReport()})},
+ 'ict-issues'(){$('#iv_st').onchange=e=>{IV.st=e.target.value;render()};$('#main').querySelectorAll('[data-if]').forEach(el=>el.addEventListener('change',()=>issueEdit(el)))},
+ };
+['input','change'].forEach(ev=>$('#main').addEventListener(ev,e=>{if(cur()==='ict-setup'&&D)settingsInput(e.target)}));
+$('#main').addEventListener('click',async e=>{
+ const sl=e.target.closest('.slot');
+ if(sl&&cur()==='availability'){const A=V.avail;if(!S.isAdmin&&A.date<today())return;const pre={date:A.date,campus:A.campus};
+  if(sl.dataset.p!=null)Object.assign(pre,{mode:'period',p1:+sl.dataset.p,p2:+sl.dataset.p});else Object.assign(pre,{start:sl.dataset.t,s:sl.dataset.t,e:fromMin(toMin(sl.dataset.t)+60)});
+  F=newForm(pre);if(!modes().some(m=>m[0]===F.mode))F.mode=modes()[0][0];location.hash='book';return}
+ const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
+ const bk=b.dataset.id?S.bookings.find(x=>x.id===b.dataset.id)||(V.all.rows||[]).find(x=>x.id===b.dataset.id):null;
+ if(act==='edit'&&bk)return editBooking(bk);
+ if(act==='approve'&&bk){b.disabled=true;await approve(bk);return}
+ if(act==='decline'&&bk)return decline(bk);
+ if(act==='approveall'&&bk){const sib=S.bookings.filter(x=>x.series===bk.series&&x.status==='requested'&&x.date>=today()).sort(byTime);b.disabled=true;let n=0;for(const x of sib)if(await approve(x,true))n++;toast(`Approved ${n} of ${sib.length} dates.`+(n<sib.length?' The rest didn’t have enough laptops free.':''),6000);return}
+ if(act==='cancel'&&bk)return cancelBooking(bk);
+ if(act==='out'&&bk)return setStatus(bk,'out');
+ if(act==='ret'&&bk)return setStatus(bk,'returned');
+ if(act==='restore'&&bk){const a=avail(bk.campus,bk.section,bk.date,toMin(bk.start),toMin(bk.end),bk.id);if(a.free<bk.qty)return toast(`Only ${a.free} laptops are free then, so it can’t be restored.`);
+  const alloc=allocate(a.per,bk.qty,bk.section);return store.saveBooking({...bk,alloc,status:'booked'}).then(()=>toast('Booking restored.'))}
+ if(act==='new'){F=newForm();location.hash='book';return}
+ if(act==='mslogout'){if(MS)MS.pca.logoutRedirect({account:MS.account});return}
+ if(act==='as-teacher'){setRole('teacher');location.hash='book';render();return}
+ if(act==='as-staff'){if(!S.canStaff){const n=$('#nostaff');if(n)n.hidden=false;return}setRole('staff');location.hash='ict-requests';render();return}
+ if(act==='as-admin'){if(!S.canAdmin){const n=$('#noadmin');if(n)n.hidden=false;return}setRole('admin');location.hash='ict-today';render();return}
+ if(act==='dprev'||act==='dnext'){V.avail.date=addDays(V.avail.date,act==='dprev'?-1:1);return render()}
+ if(act==='rng'){const A=V.all,t=today(),r=b.dataset.r;
+  if(r==='up'){A.from=t;A.to=addDays(t,60)}else if(r==='today'){A.from=A.to=t}else if(r==='week'){const d=dow(t)||7;A.from=addDays(t,1-d);A.to=addDays(A.from,6)}else if(r==='past'){A.from=addDays(t,-30);A.to=t}else{const tm=termOf(t)||(cfg().terms||[]).find(x=>x.s>t);if(tm){A.from=tm.s;A.to=tm.e}}
+  return loadAllRange()}
+ if(act==='run'){return runReport()}
+ if(act==='rterm'){const t=cfg().terms[+b.dataset.i];V.rep.from=t.s;V.rep.to=t.e;return runReport()}
+ if(act==='csv'){try{await navigator.clipboard.writeText(csv());toast('Copied. Paste into Excel or Google Sheets.')}catch(x){toast('Your browser blocked copying.')}return}
+ if(act==='addtro'){const name=$('#n_name').value.trim()||'New trolley',n=Math.max(0,Math.min(200,+$('#n_count').value||0)),pre=$('#n_prefix').value.trim()||name.replace(/\W+/g,'').slice(0,6).toUpperCase()+'-';
+  const t={id:'t'+uid(),name,campus:$('#n_campus').value,section:'Shared',status:'active',loc:$('#n_loc').value.trim(),laptops:Array.from({length:n},(_,i)=>({tag:pre+pad(i+1),st:'ok'}))};
+  try{SELT=t.id;await store.saveTrolley(t);toast(`${name} created${n?` with ${n} devices`:''}.`)}catch(x){toast('Couldn’t save: '+(x.message||''))}return}
+ const card=b.closest('[data-tid]');
+ if(card){const t=clone(S.trolleys.find(x=>x.id===card.dataset.tid));if(!t)return;
+  if(act==='deltro'){const busy=S.bookings.some(x=>ACTIVE(x)&&x.date>=today()&&(x.alloc||[]).some(a=>a.t===t.id));
+   if(!await ask(`Remove ${t.name} and its ${(t.laptops||[]).length} laptops?`+(busy?' It has upcoming bookings, which will lose these laptops.':''),[{l:'Remove trolley',v:1,p:1},{l:'Keep it',v:0}]))return;
+   SELT=null;return store.delTrolley(t.id).then(()=>toast('Trolley removed.'))}
+  const L=t.laptops||(t.laptops=[]);
+  if(act==='adddev'){const tag=$('#d_tag').value.trim()||nextTag(t);if(L.some(l=>l.tag===tag))return toast(`There’s already a device called ${tag} in this trolley.`);L.push({tag,sn:$('#d_sn').value.trim(),st:'ok'})}
+  if(act==='addmany'){const n=Math.max(1,Math.min(100,+$('#d_n').value||1));const tags=Array.from({length:n},(_,k)=>nextTag(t,k+1));tags.forEach(tag=>L.push({tag,st:'ok'}))}
+  if(act==='rmlap'){const i=+b.dataset.i;if(!await ask(`Remove ${L[i].tag} from ${t.name}?`,[{l:'Remove device',v:1,p:1},{l:'Keep it',v:0}]))return;L.splice(i,1)}
+  if(act==='allok')(t.laptops||[]).forEach(l=>l.st='ok');
+  try{await store.saveTrolley(t);if(act==='adddev'||act==='addmany')toast(act==='addmany'?'Devices added.':'Device added.')}catch(x){toast('Couldn’t save: '+(x.message||''))}return}
+ if(act==='adduser'){const u=$('#nu_u').value.trim().toLowerCase(),pw=$('#nu_p').value,name=$('#nu_name').value.trim()||u,role=$('#nu_role').value;
+  if(!u||!pw)return toast('Enter a username and password.');if(S.users.some(x=>x.u===u))return toast('That username is already taken.');
+  saveDemoUsers([...S.users,{u,p:pw,name,role}]);toast(`${name} added as ${ROLES[role].toLowerCase()}.`);return render()}
+ if(act==='rmuser'){const i=+b.dataset.i,x=S.users[i];if(x.u===S.me.id)return toast('You can’t remove yourself.');if(x.role==='admin'&&S.users.filter(y=>y.role==='admin').length<2)return toast('Keep at least one ICT administrator.');
+  if(!await ask(`Remove ${x.name||x.u}?`,[{l:'Remove user',v:1,p:1},{l:'Keep',v:0}]))return;saveDemoUsers(S.users.filter((_,j)=>j!==i));return render()}
+ if(act==='addemail'){const e=$('#ne_e').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e))return toast('Enter a school email address.');return setEmailRole(e,$('#ne_r').value)}
+ if(act==='rmemail'){const e=b.dataset.e;if(!await ask(`Remove ${e}? They’ll only be able to sign in as a teacher.`,[{l:'Remove',v:1,p:1},{l:'Keep',v:0}]))return;return setEmailRole(e,'none')}
+ if(act==='addcls'){const y=b.dataset.y,inp=$(`[data-ny="${CSS.escape(y)}"]`),k=inp.value.trim();if(!k)return toast('Type the class name first.');
+  if(Object.values(cfg().classes||{}).some(cs=>cs.includes(k)))return toast(`There’s already a class called ${k}.`);return editClasses(y,cs=>[...cs,k]).then(()=>{toast(`${k} added to ${y}.`);const n=$(`[data-ny="${CSS.escape(y)}"]`);if(n)n.focus()})}
+ if(act==='rmcls'){const y=b.dataset.y,k=b.dataset.c;if(!await ask(`Remove class ${k}? Existing bookings for ${k} stay as they are.`,[{l:'Remove class',v:1,p:1},{l:'Keep',v:0}]))return;return editClasses(y,cs=>cs.filter(x=>x!==k))}
+ if(act==='selt'){SELT=b.dataset.t;return render()}
+ if(act==='devout'||act==='devok'){return setDevice(b.closest('[data-iid]').dataset.iid,act==='devok'?'ok':'maintenance')}
+ if(act==='add'){const p=b.dataset.p;if(p==='campuses')D.campuses.push({id:'c'+uid(),name:'New campus'});if(p==='periods')D.periods.push({n:'Period '+(D.periods.length+1),s:'14:00',e:'15:00'});if(p==='terms')D.terms.push({n:'New term',s:today(),e:addDays(today(),70)});return render()}
+ if(act==='rm'){const p=b.dataset.p,i=+b.dataset.i;if(p==='campuses'&&S.trolleys.some(t=>t.campus===D.campuses[i].id))return toast('Move or remove this campus’s trolleys first.');D[p].splice(i,1);return render()}
+ if(act==='savecfg')return saveSettings();
+ if(act==='resetcfg'){D=null;return render()}
+});
+
+/* ---------- demo data (only when the shared database isn't available) ---------- */
+function demo(){
+ S.demo=true;S.canAdmin=false;S.canStaff=false;try{const dc=JSON.parse(localStorage.getItem('lb_demo_cfg')||'null');if(dc&&typeof dc==='object')S.cfg={...clone(DEF),...dc}}catch(e){}S.cfg.admins=['ict@school.example'];S.me={id:'u1',name:'Sam Nguyen'};S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'};
+ const mk=(id,name,campus,section,n,loc,bad=[])=>({id,name,campus,section,status:'active',loc,laptops:Array.from({length:n},(_,i)=>({tag:id.toUpperCase()+'-'+pad(i+1),st:bad[i]||'ok'}))});
+ S.trolleys=[mk('ma','Trolley A','main','Shared',30,'Library'),mk('mb','Trolley B','main','Shared',30,'Junior building'),mk('mc','Trolley C','main','Shared',40,'Senior building'),
+  ];S.trolleys[2].laptops[6].st='damaged';
+ let d0=today();while(dow(d0)%6===0)d0=addDays(d0,1);let d1=addDays(d0,1);while(dow(d1)%6===0)d1=addDays(d1,1);
+ const add=(t,campus,year,cls,date,s,e,qty,extra={})=>{const sec=sectionOf(year);const a=avail(campus,sec,date,toMin(s),toMin(e),null);const alloc=allocate(a.per,qty,sec);if(!alloc)return;
+  S.bookings.push({id:uid(),teacherId:t,teacherName:'',campus,section:sec,year,cls,date,start:s,end:e,qty,alloc,series:null,rec:'none',status:'booked',notes:'',createdBy:t,createdAt:new Date().toISOString(),...extra})};
+ add('u2','main','Year 5','5B',d0,'09:00','10:00',30);add('u3','main','Year 6','6B',d0,'10:00','11:00',40);add('u4','main','Year 3','3A',d0,'11:30','12:30',25);
+ add('u1','main','Year 6','6A',d0,'12:30','13:30',20);add('u5','main','Year 4','4A',d0,'14:15','15:15',55);
+ add('u1','main','Year 6','6A',d1,'09:00','10:00',25);add('u2','main','Year 5','5B',d1,'09:00','11:00',30);add('u3','main','Year 6','6B',d1,'10:00','11:00',40);add('u5','main','Prep','PA',d1,'09:00','11:00',15);
+ add('u3','main','Year 2','2A',addDays(d0,-3),'10:00','11:00',28,{status:'returned'});add('u2','main','Year 4','4B',addDays(d0,-4),'09:00','10:00',22,{status:'returned'});
+ add('u1','main','Year 6','6A',addDays(d0,-7),'12:30','13:30',20,{status:'returned'});
+ const n=nowMin();S.bookings.forEach(b=>{if(b.date===today()&&toMin(b.start)<=n&&toMin(b.end)>n)b.status='out'});
+ add('u4','main','Year 3','3B',d1,'11:30','12:30',25,{status:'requested'});add('u2','main','Year 1','1A',addDays(d1,1),'09:00','10:00',20,{status:'requested'});
+ S.bookings.filter(b=>b.status==='requested').forEach(b=>b.alloc=[]);
+ S.issues=[{id:'i1',trolleyId:'mc',tag:'MC-07',type:'Screen or keyboard damage',desc:'Cracked screen in the corner.',urgent:false,by:'u3',createdAt:addDays(d0,-2)+'T10:00:00Z',status:'progress',note:'Sent for repair'},
+  {id:'i2',trolleyId:'ma',tag:'MA-14',type:'Charging or battery',desc:'Won’t charge in the trolley.',urgent:true,by:'u1',createdAt:d0+'T09:20:00Z',status:'open',note:''}];
+ setBanner('<p><b>Preview.</b> Sample data: bookings aren’t saved and reset when you reload.</p>');
+ S.users=demoUsers();S.loaded=true;let lu=null;try{lu=localStorage.getItem('lb_demo_user')}catch(e){}const hit=lu&&S.users.find(x=>x.u===lu);const lk=LOGINS[location.hash.slice(1)];if(hit&&(!lk||lk.role===hit.role))demoLogin(hit);render()}
+
+/* ---------- start: Microsoft sign-in, then SharePoint ---------- */
+function msPage(html){$('#nav').innerHTML='';whoLine();$('#main').innerHTML=html}
+function showMsSignIn(){
+ $('#who').textContent='Not signed in';
+ msPage(`<h1>Laptop bookings</h1><p style="max-width:60ch">Sign in with your school Microsoft account to book laptops, check what’s free and report device problems.</p>
+ <button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);
+ $('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
+function showSetup(){
+ msPage(`<h1>First-time setup</h1><p style="max-width:66ch">The booking lists aren’t in the SharePoint site yet. An ICT administrator who can manage that site should create them once. This adds four lists to <b>${h(CONF.siteUrl)}</b>: ${Object.values(LISTS).map(h).join(', ')}. You’ll become the first ICT administrator.</p>
+ <button class="btn primary" id="mksetup">Create the booking lists</button><p class="note">Teachers who see this page should ask ICT to finish setting up the booking system.</p>`);
+ $('#mksetup').onclick=setupLists}
+async function setupLists(){
+ const b=$('#mksetup');b.disabled=true;b.textContent='Creating lists…';
+ const data={name:'Data',text:{allowMultipleLines:true,textType:'plain',linesForEditing:6}};
+ const cols={bookings:[data,{name:'BookingDate',text:{},indexed:true}],devices:[data],issues:[data],settings:[data]};
+ try{
+  for(const[k,n]of Object.entries(LISTS)){if(MS.lists[k])continue;
+   const j=await gx('POST',`/sites/${MS.siteId}/lists`,{displayName:n,columns:cols[k],list:{template:'genericList'}},{scopes:['Sites.Manage.All']});MS.lists[k]=j.id}
+  await sleep(1500);
+  const c={...clone(DEF),admins:[S.me.id]};
+  await putItem('settings',{...c,id:'main'});
+  for(const[k,n,count]of[['A','Trolley A',30],['B','Trolley B',30],['C','Trolley C',40]])
+   await putItem('devices',{id:'t'+k,name:n,campus:'main',section:'Shared',status:'active',loc:'',laptops:Array.from({length:count},(_,i)=>({tag:'YP-'+k+'-'+pad(i+1),st:'ok'}))});
+  toast('Booking lists created. You’re the first ICT administrator.',6000);
+  await refreshAll(true)}
+ catch(e){b.disabled=false;b.textContent='Create the booking lists';toast('Couldn’t create the lists: '+e.message+(e.status===403?' Your account needs permission to manage lists on this site.':''),9000)}}
+async function refreshAll(first){
+ const[cfgs,devs,iss,bks]=await Promise.all([listItems('settings'),listItems('devices'),listItems('issues'),listItems('bookings',`fields/BookingDate ge '${CUTOFF}'`)]);
+ const c=cfgs.find(x=>x.id==='main');if(c){const{id,...r}=c;S.cfg={...clone(DEF),...r};S.cfgSaved=true}
+ S.trolleys=devs.sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));S.issues=iss;S.bookings=bks;
+ S.canAdmin=isAdminEmail(S.cfg);S.canStaff=isStaffEmail(S.cfg);
+ if(first){S.loaded=true;setBanner('');const r0=getRole();if(r0==='teacher'||(r0==='staff'&&S.canStaff)||(r0==='admin'&&S.canAdmin))setRole(r0);render()}
+ else{if((S.role==='admin'&&!S.canAdmin)||(S.role==='staff'&&!S.canStaff)){setRole(null);render()}else changed()}}
+async function connect(){
+ $('#main').innerHTML='<p class="mute">Connecting to SharePoint…</p>';whoLine();
+ const u=new URL(CONF.siteUrl);const path=u.pathname.replace(/\/+$/,'');
+ const site=await gx('GET',path?`/sites/${u.hostname}:${path}`:`/sites/${u.hostname}`);
+ MS.siteId=site.id;
+ const ls=await gx('GET',`/sites/${site.id}/lists?$select=id,displayName&$top=500`);
+ MS.lists={};for(const[k,n]of Object.entries(LISTS)){const l=(ls.value||[]).find(x=>x.displayName===n);if(l)MS.lists[k]=l.id}
+ if(Object.keys(MS.lists).length<4){showSetup();return}
+ await refreshAll(true);
+ setInterval(()=>{if(!document.hidden)refreshAll(false).catch(()=>{})},30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll(false).catch(()=>{})})}
+render();
+(async()=>{
+ if(!CONF.clientId||!CONF.siteUrl||!window.msal){demo();return}
+ try{
+  const pca=new msal.PublicClientApplication({auth:{clientId:CONF.clientId,authority:'https://login.microsoftonline.com/'+(CONF.tenantId||'organizations'),redirectUri:location.origin+location.pathname.replace(/index\.html$/,'')},cache:{cacheLocation:'localStorage'}});
+  await pca.initialize();
+  const r=await pca.handleRedirectPromise();
+  const acct=(r&&r.account)||pca.getActiveAccount()||pca.getAllAccounts()[0];
+  MS={pca,account:acct};
+  if(!acct){showMsSignIn();return}
+  pca.setActiveAccount(acct);
+  S.me={id:String(acct.username||'').toLowerCase(),name:acct.name||acct.username||''};
+  await connect()}
+ catch(e){
+  msPage(`<h1>Can’t connect</h1><p class="bad">${h(e.message||String(e))}</p><p style="max-width:66ch">${e.status===403||e.status===401?'Your account doesn’t have access to the booking site in SharePoint. Ask ICT to add you as a member of that site.':e.status===404?'The SharePoint site address in config.js wasn’t found. ICT should check it.':'Try reloading the page. If it keeps happening, tell ICT what this message says.'}</p><button class="btn" id="retry">Try again</button>`);
+  $('#retry').onclick=()=>location.reload()}
+})();
+}
+</script>
+</body>
+</html>
