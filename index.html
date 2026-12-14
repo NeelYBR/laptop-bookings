@@ -200,12 +200,10 @@ const DEF={school:'Yeshivah Primary – Laptop bookings',
  periods:[{n:'Period 1',s:'09:00',e:'10:00'},{n:'Period 2',s:'10:00',e:'11:00'},{n:'Period 3',s:'11:30',e:'12:30'},{n:'Period 4',s:'12:30',e:'13:30'},{n:'Period 5',s:'14:15',e:'15:15'}],
  terms:[{n:'Term 4 2026',s:'2026-10-05',e:'2026-12-18'},{n:'Term 1 2027',s:'2027-01-28',e:'2027-04-01'},{n:'Term 2 2027',s:'2027-04-19',e:'2027-06-25'},{n:'Term 3 2027',s:'2027-07-13',e:'2027-09-17'},{n:'Term 4 2027',s:'2027-10-05',e:'2027-12-17'}]};
 const STATUSES={ok:'Ready',damaged:'Damaged',maintenance:'Maintenance',unavailable:'Unavailable'};
-const ISSUE_TYPES=['Won’t turn on','Screen or keyboard damage','Charging or battery','Wi-Fi or internet','Login or software','Missing','Other'];
-const ISTAT={open:'New',progress:'Being fixed',fixed:'Fixed'};
 const TSTAT={active:'In service',maintenance:'Under maintenance',unavailable:'Unavailable'};
 
 /* ---------- state ---------- */
-const S={cfg:clone(DEF),cfgSaved:false,trolleys:[],bookings:[],issues:[],me:{id:null,name:''},isAdmin:false,isICT:false,canAdmin:false,canStaff:false,role:null,canWrite:true,demo:false,loaded:false,names:{},hits:{},pending:false};
+const S={cfg:clone(DEF),cfgSaved:false,trolleys:[],bookings:[],me:{id:null,name:''},isAdmin:false,isICT:false,canAdmin:false,canStaff:false,role:null,canWrite:true,demo:false,loaded:false,names:{},hits:{},pending:false};
 let DB=null,U=null,F=null,CUTOFF=addDays(today(),-120);
 const V={avail:{date:null,campus:null,sec:''},all:{from:today(),to:addDays(today(),28),campus:'',sec:'',status:'live',q:'',rows:null},rep:{from:null,to:null,campus:'',data:null}};
 
@@ -257,10 +255,10 @@ function holderOf(tid){
 /* ---------- storage: Microsoft 365 (SharePoint lists through Microsoft Graph), or in-memory demo ---------- */
 const clean=o=>JSON.parse(JSON.stringify(o));
 const CONF=window.LB_CONFIG||{};
-const LISTS={bookings:'LaptopBookings',devices:'LaptopDevices',issues:'LaptopIssues',settings:'LaptopSettings'};
+const LISTS={bookings:'LaptopBookings',devices:'LaptopDevices',settings:'LaptopSettings'};
 const SCOPES=['User.Read','Sites.ReadWrite.All'];
 let MS=null;
-const IDS={bookings:{},devices:{},issues:{},settings:{}};
+const IDS={bookings:{},devices:{},settings:{}};
 async function token(scopes){
  scopes=scopes||SCOPES;
  try{return (await MS.pca.acquireTokenSilent({scopes,account:MS.account})).accessToken}
@@ -294,7 +292,6 @@ const store={
  async saveBooking(b){if(MS)await putItem('bookings',b);local('bookings',b);changed()},
  async delBooking(id){if(MS)await delItem('bookings',id);S.bookings=S.bookings.filter(b=>b.id!==id);changed()},
  async saveTrolley(t){if(MS)await putItem('devices',t);local('trolleys',t);changed()},
- async saveIssue(x){if(MS)await putItem('issues',x);local('issues',x);changed()},
  async delTrolley(id){if(MS)await delItem('devices',id);S.trolleys=S.trolleys.filter(t=>t.id!==id);changed()},
  async saveCfg(c){if(MS)await putItem('settings',{...c,id:'main'});else{try{localStorage.setItem('lb_demo_cfg',JSON.stringify(c))}catch(e){}}S.cfg=clean(c);S.cfgSaved=true;S.canAdmin=isAdminEmail(c);S.canStaff=isStaffEmail(c);changed()},
  async fresh(date){if(!MS)return S.bookings.filter(b=>b.date===date);return listItems('bookings',`fields/BookingDate eq '${date}'`)},
@@ -321,17 +318,17 @@ function ask(msg,btns,input){return new Promise(res=>{const m=$('#modal');$('#mt
 function setBanner(html){$('#banner').innerHTML=html?`<div class="wrap">${html}</div>`:''}
 
 const VIEWS={
- book:{t:'Book laptops',f:vBook,r:'tsa'},mine:{t:'My bookings',f:vMine,r:'tsa'},availability:{t:'Availability',f:vAvail,r:'tsa'},report:{t:'Report a device problem',f:vReport,r:'ts'},
- 'ict-requests':{t:'Requests',f:vRequests,r:'sa'},'ict-today':{t:'Today',f:vToday,r:'sa'},'ict-bookings':{t:'All bookings',f:vAll,r:'sa'},'ict-devices':{t:'Devices',f:vDevices,r:'a'},'ict-issues':{t:'Device issues',f:vIssues,r:'a'},'ict-reports':{t:'Reports',f:vReports,r:'a'},'ict-classes':{t:'Classes',f:vClasses,r:'a'},'ict-users':{t:'Users',f:vUsers,r:'a'},'ict-setup':{t:'Booking settings',f:vSettings,r:'a'}};
+ book:{t:'Book laptops',f:vBook,r:'tsa'},mine:{t:'My bookings',f:vMine,r:'tsa'},availability:{t:'Availability',f:vAvail,r:'tsa'},
+ 'ict-requests':{t:'Requests',f:vRequests,r:'sa'},'ict-today':{t:'Today',f:vToday,r:'sa'},'ict-bookings':{t:'All bookings',f:vAll,r:'sa'},'ict-devices':{t:'Devices',f:vDevices,r:'a'},'ict-reports':{t:'Reports',f:vReports,r:'a'},'ict-classes':{t:'Classes',f:vClasses,r:'a'},'ict-users':{t:'Users',f:vUsers,r:'a'},'ict-setup':{t:'Booking settings',f:vSettings,r:'a'}};
 const RL={teacher:'t',staff:'s',admin:'a'};
 const allowed=k=>VIEWS[k]&&VIEWS[k].r.includes(RL[S.role]||'t');
 const label=k=>S.role==='teacher'&&k==='book'?'Request laptops':S.role==='teacher'&&k==='mine'?'My requests':VIEWS[k].t;
 function cur(){let v=location.hash.slice(1);if(typeof LOGINS!=='undefined'&&LOGINS[v])v='';if(!allowed(v))v=v?'book':S.role==='staff'?'ict-requests':S.role==='admin'?'ict-today':'book';return v}
 function nav(){
  const c=cur();let out='',sep=false;
- const openN=S.issues.filter(x=>x.status!=='fixed').length,reqN=S.bookings.filter(b=>b.status==='requested'&&b.date>=today()).length;
+ const reqN=S.bookings.filter(b=>b.status==='requested'&&b.date>=today()).length;
  for(const[k,v]of Object.entries(VIEWS)){if(!allowed(k))continue;if(!v.r.includes('t')&&!sep){out+='<span class="sep" aria-hidden="true"></span>';sep=true}
-  const n=k==='ict-issues'?openN:k==='ict-requests'?reqN:0;
+  const n=k==='ict-requests'?reqN:0;
   out+=`<a href="#${k}"${k===c?' aria-current="page"':''}>${label(k)}${n?` <span class="badge">${n}</span>`:''}</a>`}
  $('#nav').innerHTML=out}
 function getRole(){try{return localStorage.getItem('lb_role')}catch(e){return null}}
@@ -340,7 +337,7 @@ function signIn(){
  const nm=S.me.name?h(S.me.name):'your school account';
  return `<h1>Sign in</h1><p class="note" style="margin-top:-6px">Signed in as ${nm}${S.demo?'':` (${h(S.me.id)})`}. Choose where you’re going.${S.demo?'':' <button class="linkbtn" data-act="mslogout">Use a different account</button>'}</p>
  <div class="cols" style="margin-top:20px">
- <div class="set"><h2>Teachers</h2><p>See which laptops are free, request them for your class, follow your requests and report device problems.</p><button class="btn primary" data-act="as-teacher">Teacher sign in</button></div>
+ <div class="set"><h2>Teachers</h2><p>See which laptops are free, request them for your class, and follow your requests.</p><button class="btn primary" data-act="as-teacher">Teacher sign in</button></div>
  <div class="set"><h2>Booking staff</h2><p>Approve or decline teachers’ requests, book laptops directly, and see today’s bookings and who has each trolley.</p>
  ${S.canStaff?'<button class="btn primary" data-act="as-staff">Booking staff sign in</button>':'<button class="btn" data-act="as-staff">Booking staff sign in</button><p class="note" id="nostaff" hidden>Your account isn’t on the booking staff list. An ICT administrator can add your school email under Booking settings.</p>'}</div>
  <div class="set"><h2>ICT administrators</h2><p>Every booking across campuses, who has each trolley, devices, reports and booking settings.</p>
@@ -662,8 +659,8 @@ let SELT=null;
 function vDevices(){const c=cfg(),ts=S.trolleys;
  if(SELT!=='new'&&!ts.some(t=>t.id===SELT))SELT=ts[0]?ts[0].id:'new';
  const t=ts.find(x=>x.id===SELT);
- const list=ts.map(x=>{const iss=S.issues.filter(i=>i.trolleyId===x.id&&i.status!=='fixed').length;
-  return `<button class="tl${x.id===SELT?' on':''}${x.status!=='active'?' off':''}" data-act="selt" data-t="${h(x.id)}"><b>${h(x.name)}</b><span>${okCount(x)} of ${(x.laptops||[]).length} ready${x.status!=='active'?' · '+h(TSTAT[x.status]||x.status):''}${iss?` · ${iss} issue${iss>1?'s':''}`:''}</span></button>`}).join('');
+ const list=ts.map(x=>{
+  return `<button class="tl${x.id===SELT?' on':''}${x.status!=='active'?' off':''}" data-act="selt" data-t="${h(x.id)}"><b>${h(x.name)}</b><span>${okCount(x)} of ${(x.laptops||[]).length} ready${x.status!=='active'?' · '+h(TSTAT[x.status]||x.status):''}</span></button>`}).join('');
  return `<h1>Devices</h1><p class="note">Pick a trolley to rename it, add devices or change a device’s status. Changes save as you make them. A device that isn’t “Ready” can’t be booked.</p>
  <div class="dv"><div class="tlist" role="list">${list}<button class="tl add${SELT==='new'?' on':''}" data-act="selt" data-t="new"><b>+ Add a trolley</b><span>New trolley or set of devices</span></button></div>
  <div>${t?trolleyEditor(t):newTrolleyForm()}</div></div>`}
@@ -675,12 +672,12 @@ function newTrolleyForm(){const c=cfg();
  <p class="note" style="margin-top:-6px">You can also add devices one at a time after creating the trolley.</p>
  <button class="btn primary" data-act="addtro">Create trolley</button></div>`}
 function trolleyEditor(t){const c=cfg(),hb=holderOf(t.id),L=t.laptops||[];
- const iss=S.issues.filter(i=>i.trolleyId===t.id&&i.status!=='fixed');
+
  return `<div class="set" data-tid="${h(t.id)}">
  <div class="row"><label>Trolley name<input data-f="name" value="${h(t.name)}"></label><label>Where it’s kept<input data-f="loc" value="${h(t.loc||'')}"></label>
  <label${oneCampus()?' hidden':''}>Campus<select data-f="campus">${c.campuses.map(x=>opt(x.id,x.name,t.campus)).join('')}</select></label>
  <label>Trolley status<select data-f="status">${Object.entries(TSTAT).map(([k,l])=>opt(k,l,t.status)).join('')}</select></label></div>
- <p><b>${okCount(t)} of ${L.length} devices ready.</b> ${hb?`With <b>${h(nameOf(hb))}</b> (${h(hb.year)} ${h(hb.cls||'')}) until ${fmtT(hb.end)}.`:'<span class="mute">In the trolley now.</span>'}${iss.length?` <a href="#ict-issues">${iss.length} open issue${iss.length>1?'s':''}</a>`:''}</p>
+ <p><b>${okCount(t)} of ${L.length} devices ready.</b> ${hb?`With <b>${h(nameOf(hb))}</b> (${h(hb.year)} ${h(hb.cls||'')}) until ${fmtT(hb.end)}.`:'<span class="mute">In the trolley now.</span>'}</p>
  ${L.length?`<div class="scroll"><table class="stack devt"><thead><tr><th>Device name or asset tag</th><th>Serial number</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody>
  ${L.map((l,i)=>`<tr class="${l.st!=='ok'?'bad-row':''}"><td><input data-l="${i}" data-lf="tag" value="${h(l.tag)}" aria-label="Name of device ${i+1}"></td><td><input data-l="${i}" data-lf="sn" value="${h(l.sn||'')}" aria-label="Serial number"></td>
  <td><select data-l="${i}" data-lf="st" aria-label="Status">${Object.entries(STATUSES).map(([k,v])=>opt(k,v,l.st)).join('')}</select></td><td><input data-l="${i}" data-lf="note" value="${h(l.note||'')}" placeholder="—" aria-label="Notes"></td>
@@ -697,50 +694,6 @@ async function trolleyEdit(el){const card=el.closest('[data-tid]');const t=clone
  else return;
  try{await store.saveTrolley(t)}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
 
-/* ---------- teachers: report a device problem ---------- */
-let RP={t:null};
-function vReport(){const ts=S.trolleys;if(!RP.t||!ts.some(x=>x.id===RP.t))RP.t=ts[0]&&ts[0].id;
- const t=ts.find(x=>x.id===RP.t);
- const my=S.issues.filter(i=>i.by&&i.by===S.me.id).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
- return `<h1>Report a device problem</h1><div class="grid2">
- <form id="rf" class="card" novalidate>
- <p class="note" style="margin-top:0">Tell ICT which laptop has a problem. You’ll see their progress here.</p>
- <label>Trolley<select id="r_t">${ts.map(x=>opt(x.id,x.name,RP.t)).join('')}</select></label>
- <label>Device<select id="r_d"><option value="">Not sure, or the whole trolley</option>${t?(t.laptops||[]).map(l=>opt(l.tag,l.tag+(l.st!=='ok'?' ('+STATUSES[l.st]+')':''),'')).join(''):''}</select></label>
- <fieldset><legend>What’s wrong?</legend><div class="seg">${ISSUE_TYPES.map((x,i)=>`<label><input type="radio" name="itype" value="${h(x)}"${i===0?' checked':''}><span>${h(x)}</span></label>`).join('')}</div></fieldset>
- <label>Details<textarea id="r_desc" rows="4" placeholder="What happened? Any error message?"></textarea></label>
- <label class="chk"><input type="checkbox" id="r_urg">This is stopping a class using it</label>
- <div class="actions"><button type="submit" class="btn primary">Send to ICT</button></div></form>
- <aside class="card"><h2>Your reports</h2>${my.length?`<table class="stack"><thead><tr><th>Sent</th><th>Device</th><th>Problem</th><th>Status</th></tr></thead><tbody>${my.map(i=>`<tr><td>${fmtD(String(i.createdAt).slice(0,10))}</td><td>${h(i.tag||'Whole trolley')}<br><span class="mute">${h(trolleyName(i.trolleyId))}</span></td><td>${h(i.type)}${i.note?`<br><span class="mute">ICT: ${h(i.note)}</span>`:''}</td><td><span class="pill ${i.status==='fixed'?'returned':i.status==='progress'?'now':''}">${h(ISTAT[i.status]||i.status)}</span></td></tr>`).join('')}</tbody></table>`:'<p class="empty">You haven’t reported any problems.</p>'}</aside></div>`}
-async function sendReport(){
- const desc=$('#r_desc').value.trim(),type=(document.querySelector('input[name=itype]:checked')||{}).value||'Other';
- if(!RP.t)return toast('There are no trolleys set up yet.');
- if(type==='Other'&&!desc)return toast('Please describe the problem.');
- const now=new Date().toISOString();
- const x={id:'i'+uid(),trolleyId:RP.t,tag:$('#r_d').value,type,desc,urgent:$('#r_urg').checked,by:S.me.id,byName:S.me.name||'',createdAt:now,updatedAt:now,status:'open',note:''};
- try{await store.saveIssue(x);toast('Thanks, ICT has your report.');render()}catch(e){toast('Couldn’t send: '+(e.message||'please try again'))}}
-
-/* ---------- ICT: device issues ---------- */
-let IV={st:'active'};
-function vIssues(){
- const all=[...S.issues].sort((a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||String(b.createdAt).localeCompare(String(a.createdAt)));
- const rows=all.filter(i=>IV.st==='all'||(IV.st==='active'?i.status!=='fixed':i.status===IV.st));
- const n=k=>S.issues.filter(i=>i.status===k).length;
- const dev=i=>{const t=S.trolleys.find(x=>x.id===i.trolleyId);return t&&(t.laptops||[]).find(l=>l.tag===i.tag)};
- return `<h1>Device issues</h1>
- <div class="stats"><div class="${n('open')?'hot':''}"><b>${n('open')}</b><span>new</span></div><div><b>${n('progress')}</b><span>being fixed</span></div><div><b>${n('fixed')}</b><span>fixed</span></div></div>
- <div class="filters"><label>Show<select id="iv_st">${[['active','New and being fixed'],['open','New'],['progress','Being fixed'],['fixed','Fixed'],['all','Everything']].map(([k,l])=>opt(k,l,IV.st)).join('')}</select></label></div>
- ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Reported</th><th>Device</th><th>Problem</th><th>By</th><th>Status</th><th>Note for the teacher</th><th></th></tr></thead><tbody>
- ${rows.map(i=>{const d=dev(i);return `<tr data-iid="${h(i.id)}"><td>${fmtD(String(i.createdAt).slice(0,10))}${i.urgent?'<br><b class="red">Urgent</b>':''}</td><td><b>${h(i.tag||'Whole trolley')}</b><br><span class="mute">${h(trolleyName(i.trolleyId))}${d&&d.st!=='ok'?' · '+h(STATUSES[d.st]):''}</span></td>
- <td>${h(i.type)}${i.desc?`<br><span class="mute">${h(i.desc)}</span>`:''}</td><td>${h(i.byName||S.names[i.by]||(i.by===S.me.id?S.me.name:'')||'Teacher')}</td>
- <td><select data-if="status" aria-label="Status">${Object.entries(ISTAT).map(([k,v])=>opt(k,v,i.status)).join('')}</select></td><td><input data-if="note" value="${h(i.note||'')}" placeholder="e.g. Sent for repair" aria-label="Note for the teacher"></td>
- <td>${d?(d.st==='ok'?`<button class="btn sm" data-act="devout">Take out of service</button>`:`<button class="btn sm ghost" data-act="devok">Mark device ready</button>`):''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">No device issues to show.</p>'}`}
-async function issueEdit(el){const tr=el.closest('[data-iid]');const x=clone(S.issues.find(i=>i.id===tr.dataset.iid)||{});if(!x.id)return;
- x[el.dataset.if]=el.value.trim();x.updatedAt=new Date().toISOString();
- try{await store.saveIssue(x)}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
-async function setDevice(issueId,st){const i=S.issues.find(x=>x.id===issueId);if(!i)return;const t=clone(S.trolleys.find(x=>x.id===i.trolleyId)||{});const l=(t.laptops||[]).find(x=>x.tag===i.tag);if(!l)return;
- l.st=st;try{await store.saveTrolley(t);if(st!=='ok'&&i.status==='open')await store.saveIssue({...i,status:'progress',updatedAt:new Date().toISOString()});toast(st==='ok'?`${l.tag} is ready to book again.`:`${l.tag} is out of service and can’t be booked.`)}catch(e){toast('Couldn’t save: '+(e.message||''))}}
-
 /* ---------- users: preview logins (username + password) or Microsoft 365 roles by email ---------- */
 const ROLES={teacher:'Teacher',staff:'Booking staff',admin:'ICT administrator'};
 const DEMO_USERS=[{u:'admin',p:'admin',name:'Admin staff',role:'staff'},{u:'teacher',p:'teacher2027',name:'Teacher',role:'teacher'},{u:'ybradmin',p:'ybraadmin',name:'ICT administrator',role:'admin'}];
@@ -750,9 +703,9 @@ function demoUsers(){let x=null;try{x=JSON.parse(localStorage.getItem('lb_demo_u
  if(!x.some(y=>y.role==='admin'))x.push(clone(DEMO_USERS[2]));return x}
 function saveDemoUsers(list){S.users=list;try{localStorage.setItem('lb_demo_users',JSON.stringify(list))}catch(e){}}
 function demoLogin(u){S.me={id:u.u,name:u.name||u.u};S.canAdmin=u.role==='admin';S.canStaff=u.role!=='teacher';setRole(u.role);try{localStorage.setItem('lb_demo_user',u.u)}catch(e){}}
-const LOGINS={'teacher-login':{role:'teacher',t:'Teachers',d:'Check availability, request laptops for your class and report device problems.'},
+const LOGINS={'teacher-login':{role:'teacher',t:'Teachers',d:'Check availability and request laptops for your class.'},
  'staff-login':{role:'staff',t:'Booking staff',d:'Approve teachers’ requests, book laptops and see who has each trolley.'},
- 'ict-login':{role:'admin',t:'ICT administrators',d:'Devices, device issues, reports, users and booking settings.'}};
+ 'ict-login':{role:'admin',t:'ICT administrators',d:'Devices, classes, reports, users and booking settings.'}};
 function loginForm(){
  const k=location.hash.slice(1),L=LOGINS[k];
  if(!L)return `<h1>Sign in</h1><p class="note" style="margin-top:-6px">Choose your sign-in.</p>
@@ -914,9 +867,6 @@ const AFTER={
  'ict-classes'(){$('#main').querySelectorAll('[data-ny]').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.nextElementSibling.click()}}))},
  'ict-users'(){$('#main').querySelectorAll('[data-uf]').forEach(el=>el.addEventListener('change',()=>userEdit(el)));$('#main').querySelectorAll('[data-ue]').forEach(el=>el.addEventListener('change',()=>setEmailRole(el.dataset.ue,el.value)))},
  'ict-devices'(){$('#main').querySelectorAll('[data-tid] input[data-f],[data-tid] select[data-f],[data-tid] [data-lf]').forEach(el=>el.addEventListener('change',()=>trolleyEdit(el)))},
- report(){$('#r_t').onchange=e=>{RP.t=e.target.value;const t=S.trolleys.find(x=>x.id===RP.t);$('#r_d').innerHTML='<option value="">Not sure, or the whole trolley</option>'+(t?(t.laptops||[]).map(l=>opt(l.tag,l.tag,'')).join(''):'')};
-  $('#rf').addEventListener('submit',e=>{e.preventDefault();sendReport()})},
- 'ict-issues'(){$('#iv_st').onchange=e=>{IV.st=e.target.value;render()};$('#main').querySelectorAll('[data-if]').forEach(el=>el.addEventListener('change',()=>issueEdit(el)))},
  };
 ['input','change'].forEach(ev=>$('#main').addEventListener(ev,e=>{if(cur()==='ict-setup'&&D)settingsInput(e.target)}));
 $('#main').addEventListener('click',async e=>{
@@ -972,7 +922,6 @@ $('#main').addEventListener('click',async e=>{
   if(Object.values(cfg().classes||{}).some(cs=>cs.includes(k)))return toast(`There’s already a class called ${k}.`);return editClasses(y,cs=>[...cs,k]).then(()=>{toast(`${k} added to ${y}.`);const n=$(`[data-ny="${CSS.escape(y)}"]`);if(n)n.focus()})}
  if(act==='rmcls'){const y=b.dataset.y,k=b.dataset.c;if(!await ask(`Remove class ${k}? Existing bookings for ${k} stay as they are.`,[{l:'Remove class',v:1,p:1},{l:'Keep',v:0}]))return;return editClasses(y,cs=>cs.filter(x=>x!==k))}
  if(act==='selt'){SELT=b.dataset.t;return render()}
- if(act==='devout'||act==='devok'){return setDevice(b.closest('[data-iid]').dataset.iid,act==='devok'?'ok':'maintenance')}
  if(act==='add'){const p=b.dataset.p;if(p==='campuses')D.campuses.push({id:'c'+uid(),name:'New campus'});if(p==='periods')D.periods.push({n:'Period '+(D.periods.length+1),s:'14:00',e:'15:00'});if(p==='terms')D.terms.push({n:'New term',s:today(),e:addDays(today(),70)});return render()}
  if(act==='rm'){const p=b.dataset.p,i=+b.dataset.i;if(p==='campuses'&&S.trolleys.some(t=>t.campus===D.campuses[i].id))return toast('Move or remove this campus’s trolleys first.');D[p].splice(i,1);return render()}
  if(act==='savecfg')return saveSettings();
@@ -996,8 +945,6 @@ function demo(){
  const n=nowMin();S.bookings.forEach(b=>{if(b.date===today()&&toMin(b.start)<=n&&toMin(b.end)>n)b.status='out'});
  add('u4','main','Year 3','3B',d1,'11:30','12:30',25,{status:'requested'});add('u2','main','Year 1','1A',addDays(d1,1),'09:00','10:00',20,{status:'requested'});
  S.bookings.filter(b=>b.status==='requested').forEach(b=>b.alloc=[]);
- S.issues=[{id:'i1',trolleyId:'mc',tag:'MC-07',type:'Screen or keyboard damage',desc:'Cracked screen in the corner.',urgent:false,by:'u3',createdAt:addDays(d0,-2)+'T10:00:00Z',status:'progress',note:'Sent for repair'},
-  {id:'i2',trolleyId:'ma',tag:'MA-14',type:'Charging or battery',desc:'Won’t charge in the trolley.',urgent:true,by:'u1',createdAt:d0+'T09:20:00Z',status:'open',note:''}];
  setBanner('<p><b>Preview.</b> Sample data: bookings aren’t saved and reset when you reload.</p>');
  S.users=demoUsers();S.loaded=true;let lu=null;try{lu=localStorage.getItem('lb_demo_user')}catch(e){}const hit=lu&&S.users.find(x=>x.u===lu);const lk=LOGINS[location.hash.slice(1)];if(hit&&(!lk||lk.role===hit.role))demoLogin(hit);render()}
 
@@ -1005,7 +952,7 @@ function demo(){
 function msPage(html){$('#nav').innerHTML='';whoLine();$('#main').innerHTML=html}
 function showMsSignIn(){
  $('#who').textContent='Not signed in';
- msPage(`<h1>Laptop bookings</h1><p style="max-width:60ch">Sign in with your school Microsoft account to book laptops, check what’s free and report device problems.</p>
+ msPage(`<h1>Laptop bookings</h1><p style="max-width:60ch">Sign in with your school Microsoft account to check what’s free and book laptops.</p>
  <button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);
  $('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
 function showSetup(){
@@ -1015,7 +962,7 @@ function showSetup(){
 async function setupLists(){
  const b=$('#mksetup');b.disabled=true;b.textContent='Creating lists…';
  const data={name:'Data',text:{allowMultipleLines:true,textType:'plain',linesForEditing:6}};
- const cols={bookings:[data,{name:'BookingDate',text:{},indexed:true}],devices:[data],issues:[data],settings:[data]};
+ const cols={bookings:[data,{name:'BookingDate',text:{},indexed:true}],devices:[data],settings:[data]};
  try{
   for(const[k,n]of Object.entries(LISTS)){if(MS.lists[k])continue;
    const j=await gx('POST',`/sites/${MS.siteId}/lists`,{displayName:n,columns:cols[k],list:{template:'genericList'}},{scopes:['Sites.Manage.All']});MS.lists[k]=j.id}
@@ -1028,9 +975,9 @@ async function setupLists(){
   await refreshAll(true)}
  catch(e){b.disabled=false;b.textContent='Create the booking lists';toast('Couldn’t create the lists: '+e.message+(e.status===403?' Your account needs permission to manage lists on this site.':''),9000)}}
 async function refreshAll(first){
- const[cfgs,devs,iss,bks]=await Promise.all([listItems('settings'),listItems('devices'),listItems('issues'),listItems('bookings',`fields/BookingDate ge '${CUTOFF}'`)]);
+ const[cfgs,devs,bks]=await Promise.all([listItems('settings'),listItems('devices'),listItems('bookings',`fields/BookingDate ge '${CUTOFF}'`)]);
  const c=cfgs.find(x=>x.id==='main');if(c){const{id,...r}=c;S.cfg={...clone(DEF),...r};S.cfgSaved=true}
- S.trolleys=devs.sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));S.issues=iss;S.bookings=bks;
+ S.trolleys=devs.sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));S.bookings=bks;
  S.canAdmin=isAdminEmail(S.cfg);S.canStaff=isStaffEmail(S.cfg);
  if(first){S.loaded=true;setBanner('');const r0=getRole();if(r0==='teacher'||(r0==='staff'&&S.canStaff)||(r0==='admin'&&S.canAdmin))setRole(r0);render()}
  else{if((S.role==='admin'&&!S.canAdmin)||(S.role==='staff'&&!S.canStaff)){setRole(null);render()}else changed()}}
@@ -1041,7 +988,7 @@ async function connect(){
  MS.siteId=site.id;
  const ls=await gx('GET',`/sites/${site.id}/lists?$select=id,displayName&$top=500`);
  MS.lists={};for(const[k,n]of Object.entries(LISTS)){const l=(ls.value||[]).find(x=>x.displayName===n);if(l)MS.lists[k]=l.id}
- if(Object.keys(MS.lists).length<4){showSetup();return}
+ if(Object.keys(MS.lists).length<Object.keys(LISTS).length){showSetup();return}
  await refreshAll(true);
  setInterval(()=>{if(!document.hidden)refreshAll(false).catch(()=>{})},30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll(false).catch(()=>{})})}

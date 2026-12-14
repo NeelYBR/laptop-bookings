@@ -1,6 +1,6 @@
 # Yeshivah Primary laptop bookings: Microsoft 365 setup
 
-The booking app is a small website. Teachers sign in with their school Microsoft account, and all bookings, devices, device reports and settings are kept in four lists on a SharePoint site you choose. There is no server or database to run.
+The booking app is a small website. Teachers sign in with their school Microsoft account, and all bookings, devices and settings are kept in three lists on a SharePoint site you choose. There is no server or database to run.
 
 Doing it for the first time takes about 30–45 minutes. You need:
 
@@ -24,7 +24,7 @@ If `config.js` is left empty, the app opens as a preview with sample data and us
 ## 1. Choose the SharePoint site
 
 1. Pick an existing site, or create a new one (for example **ICT** or **Laptop bookings**). Copy its address, for example `https://yeshivah.sharepoint.com/sites/ICT`.
-2. Give **all teaching staff Edit (Member) access** to the site. Teachers can't save bookings or device reports without it. Adding an all-staff Microsoft 365 group as Members is easiest.
+2. Give **all teaching staff Edit (Member) access** to the site. Teachers can't save booking requests without it. Adding an all-staff Microsoft 365 group as Members is easiest.
 
 ## 2. Create the website in Azure (free)
 
@@ -93,10 +93,9 @@ Whenever you change `config.js` or get a new version of the app, upload again th
 ## 6. First sign-in: create the lists
 
 1. Open the website URL and click **Sign in with Microsoft**. Use an ICT account that is an **Owner** of the SharePoint site.
-2. You'll see **First-time setup**. Click **Create the booking lists**. This adds four lists to the site:
+2. You'll see **First-time setup**. Click **Create the booking lists**. This adds three lists to the site:
    - `LaptopBookings`
    - `LaptopDevices`
-   - `LaptopIssues`
    - `LaptopSettings`
 3. You are now the first ICT administrator. Choose **ICT admin sign in**.
 
@@ -106,9 +105,9 @@ The app has three sign-ins:
 
 | Sign-in | Who | What they can do |
 |---|---|---|
-| **Teachers** | Anyone on staff | See availability, **request** laptops (once or repeating), follow their requests, report device problems |
+| **Teachers** | Anyone on staff | See availability, **request** laptops (once or repeating), follow their requests |
 | **Booking staff** | Emails added as Booking staff under **Users** | **Approve or decline** requests (with a reason), book laptops directly for anyone, see today's bookings and who has each trolley, all bookings |
-| **ICT administrators** | Emails added as ICT administrator under **Users** | Everything booking staff can do, plus Devices, Device issues, Reports and Booking settings |
+| **ICT administrators** | Emails added as ICT administrator under **Users** | Everything booking staff can do, plus Devices, Reports, Classes, Users and Booking settings |
 
 A request doesn't hold laptops until it's approved. Teachers and staff see waiting requests as dashed bars on the availability chart. When a request is approved, the app checks again that enough laptops are free.
 
@@ -127,7 +126,7 @@ In the app, as ICT admin:
 
 ## 8. Give teachers the link
 
-Send teachers the website URL, or add it as a website tab in a staff Microsoft Teams channel. They sign in with their school account, choose **Teacher sign in**, and can see what's free, request laptops and report device problems. Booking staff choose **Booking staff sign in** and find new requests under **Requests**. A number on that tab shows how many are waiting.
+Send teachers the website URL, or add it as a website tab in a staff Microsoft Teams channel. They sign in with their school account, choose **Teacher sign in**, and can see what's free and request laptops. Booking staff choose **Booking staff sign in** and find new requests under **Requests**. A number on that tab shows how many are waiting.
 
 ---
 
@@ -140,8 +139,8 @@ Send teachers the website URL, or add it as a website tab in a staff Microsoft T
   2. Set the staff/Members group to **Read**, and keep ICT on **Edit** or **Full control**.
   3. Do the same for **LaptopSettings**.
 
-  Leave **LaptopBookings** and **LaptopIssues** editable by staff.
-- **Hiding the lists:** you can remove the four lists from the site's navigation so staff don't stumble on them.
+  Leave **LaptopBookings** editable by staff.
+- **Hiding the lists:** you can remove the three lists from the site's navigation so staff don't stumble on them.
 - **Your own web address:** in the Static Web App, open **Custom domains** to use an address like `laptops.yeshivah.vic.edu.au`. Then add that address, with a slash on the end, as another **SPA redirect URI** in the Entra app registration.
 - **Backups:** the data is ordinary SharePoint list items, so it's covered by Microsoft 365 retention and version history. ICT can also export any list to Excel from SharePoint.
 - **Sign-in problems:**
