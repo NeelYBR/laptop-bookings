@@ -393,7 +393,7 @@ function modes(){const c=cfg(),m=[];
  if(c.allowCustom)m.push(['custom','Custom times']);
  if(c.allowFull)m.push(['full','Full day']);
  if(!m.length)m.push((c.periods||[]).length?['period','School periods']:['custom','Custom times']);return m}
-function nextDay(){let d=today();if(nowMin()>toMin(cfg().dayEnd))d=addDays(d,1);while(dow(d)%6===0)d=addDays(d,1);return d}
+function nextDay(){return today()}
 function newForm(pre={}){const c=cfg();let last={};try{last=JSON.parse(localStorage.getItem('lb_last')||'{}')}catch(e){}
  const yrs=allYears();const year=yrs.includes(last.year)?last.year:yrs[0];if(classList().length&&!classYear(last.cls))last.cls='';
  const f={id:null,campus:c.campuses.some(x=>x.id===last.campus)?last.campus:c.campuses[0].id,date:nextDay(),year,cls:last.cls||'',mode:modes()[0][0],start:'09:00',dur:(c.durations||[60]).includes(60)?60:(c.durations||[60])[0],p1:0,p2:0,s:'09:00',e:'10:00',qty:25,rec:'none',until:'',notes:'',teacher:'',tname:last.tname||(S.me.name&&S.me.name!=='Teacher'?S.me.name:''),...pre};if(classYear(f.cls))f.year=classYear(f.cls);
