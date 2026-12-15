@@ -370,7 +370,7 @@ function whoLine(){
  if(!S.loaded){w.textContent=S.me.name?S.me.name:'Connecting…';return}
  if(!S.role){w.textContent='';return}
  const rl=S.isICT?'ICT administrator':S.isAdmin?'Booking staff':'Teacher',nm=S.me.name||'';w.innerHTML=`${nm&&nm!==rl&&nm!=='Admin staff'?h(nm)+' · ':''}${rl} <button id="signout" class="so">Sign out</button>`;
- $('#signout').onclick=()=>{const was=S.role;setRole(null);if(S.demo){try{localStorage.removeItem('lb_demo_user')}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#'+Object.keys(LOGINS).find(k=>LOGINS[k].role===was));render();window.scrollTo(0,0);return}history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0)}}
+ $('#signout').onclick=()=>{const was=S.role;setRole(null);if(S.demo){try{localStorage.removeItem('lb_demo_user');localStorage.removeItem('lb_demo_name')}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#'+Object.keys(LOGINS).find(k=>LOGINS[k].role===was));render();window.scrollTo(0,0);return}history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0)}}
 
 /* ---------- day timeline ---------- */
 function dayRows(campus,section,date,o={}){
@@ -663,6 +663,27 @@ async function trolleyEdit(el){const card=el.closest('[data-tid]');const t=clone
  else return;
  try{await store.saveTrolley(t)}catch(e){toast('Couldn’t save: '+(e.message||'please try again'))}}
 
+/* ---------- ICT sign-in with a YBR Microsoft account (works while the rest stays in preview) ---------- */
+const OWNER_ICT='neel.lodhiya@ybr.vic.edu.au';
+let MSD=null;
+const msReady=()=>!!(CONF.clientId&&CONF.tenantId&&window.msal);
+function icts(){return [...new Set([OWNER_ICT,...(cfg().admins||[])].map(x=>String(x).trim().toLowerCase()).filter(x=>x.includes('@')))]}
+function msIctLogin(acct){const email=String(acct.username||'').toLowerCase();
+ if(!icts().includes(email)){toast(`${email} isn’t on the ICT administrator list. An ICT administrator can add it under Users.`,8000);return false}
+ try{localStorage.setItem('lb_demo_name',acct.name||email)}catch(e){}
+ demoLogin({u:email,name:acct.name||email,role:'admin'});location.hash='ict-today';render();return true}
+async function msIctStart(){
+ if(!MSD)return toast('Microsoft sign-in is still loading. Try again in a moment.');
+ const a=MSD.getAllAccounts().find(x=>icts().includes(String(x.username||'').toLowerCase()));
+ if(a){msIctLogin(a);return}
+ try{await MSD.loginRedirect({scopes:['User.Read'],prompt:'select_account'})}catch(e){toast('Microsoft sign-in didn’t start: '+(e.message||e))}}
+async function initMsDemo(){
+ if(!msReady())return;
+ try{const pca=new msal.PublicClientApplication({auth:{clientId:CONF.clientId,authority:'https://login.microsoftonline.com/'+CONF.tenantId,redirectUri:location.origin+location.pathname.replace(/index\.html$/,'')},cache:{cacheLocation:'localStorage'}});
+  await pca.initialize();const r=await pca.handleRedirectPromise();MSD=pca;
+  if(r&&r.account)msIctLogin(r.account)}
+ catch(e){toast('Microsoft sign-in didn’t work: '+(e.message||e),9000)}}
+
 /* ---------- users: preview logins (username + password) or Microsoft 365 roles by email ---------- */
 const ROLES={teacher:'Teacher',staff:'Booking staff',admin:'ICT administrator'};
 const DEMO_USERS=[{u:'admin',p:'admin',name:'Admin staff',role:'staff'},{u:'teacher',p:'teacher2027',name:'Teacher',role:'teacher'},{u:'ybradmin',p:'ybraadmin',name:'ICT administrator',role:'admin'}];
@@ -679,7 +700,7 @@ function loginForm(){
  const k=location.hash.slice(1),L=LOGINS[k];
  if(!L)return `<h1>Sign in</h1><p class="note" style="margin-top:-6px">Choose your sign-in.</p>
  <div class="cols" style="margin-top:20px">${Object.entries(LOGINS).map(([key,x])=>`<a class="set pick" href="#${key}"><h2>${x.t}</h2><p>${x.d}</p><span class="btn primary">${x.t} sign in</span></a>`).join('')}</div>`;
- return `<p><a href="#" class="back">‹ All sign-ins</a></p><h1>${L.t} sign in</h1><form id="lf" class="set" style="max-width:420px" novalidate data-role="${L.role}">
+ return `<p><a href="#" class="back">‹ All sign-ins</a></p><h1>${L.t} sign in</h1>${L.role==='admin'&&msReady()?`<div class="set" style="max-width:420px"><button type="button" class="btn primary" id="msict" style="width:100%">Sign in with your YBR Microsoft account</button><p class="note" style="margin:10px 0 0">Or use a username and password below.</p></div>`:''}<form id="lf" class="set" style="max-width:420px" novalidate data-role="${L.role}">
  <label>Username<input id="l_u" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
  <label>Password<input id="l_p" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
  <label class="chk"><input type="checkbox" id="l_show">Show password</label>
@@ -687,7 +708,7 @@ function loginForm(){
  <button class="btn primary" type="submit">Sign in</button>
  <p class="note" style="margin:18px 0 6px">Preview accounts: tap one to fill it in.</p>
  <div class="actions">${DEMO_USERS.map((d,i)=>`<button type="button" class="btn sm ghost" data-fill="${i}">${h(ROLES[d.role])}</button>`).join('')}</div></form>`}
-function bindLogin(){const f=$('#lf');if(!f)return;$('#l_u').focus();$('#l_show').onchange=e=>{$('#l_p').type=e.target.checked?'text':'password'};
+function bindLogin(){const mb=$('#msict');if(mb)mb.onclick=msIctStart;const f=$('#lf');if(!f)return;$('#l_u').focus();$('#l_show').onchange=e=>{$('#l_p').type=e.target.checked?'text':'password'};
  f.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{const d=DEMO_USERS[+b.dataset.fill];$('#l_u').value=d.u;$('#l_p').value=d.p;$('#l_err').hidden=true});
  f.addEventListener('submit',e=>{e.preventDefault();const nz=v=>String(v||'').toLowerCase().replace(/[^a-z0-9@._-]/g,'');const u=nz($('#l_u').value),pw=nz($('#l_p').value);
   const hit=[...S.users,...DEMO_USERS].find(x=>nz(x.u)===u&&nz(x.p)===pw);
@@ -703,6 +724,9 @@ function vUsers(){
   <h3 style="margin-top:22px">Add a user</h3>
   <div class="row"><label>Name<input id="nu_name" placeholder="e.g. Rachel Cohen"></label><label>Username<input id="nu_u" autocapitalize="none"></label><label>Password<input id="nu_p"></label><label>Access<select id="nu_role">${Object.entries(ROLES).map(([k,v])=>opt(k,v,'teacher')).join('')}</select></label></div>
   <button class="btn primary" data-act="adduser">Add user</button>
+  ${msReady()?`<h2 style="margin-top:34px">ICT sign-in with Microsoft</h2><p class="note">These school email addresses can sign in as ICT administrator with their YBR Microsoft account.</p>
+  <table class="stack devt"><thead><tr><th>School email</th><th></th></tr></thead><tbody>${icts().map(e=>`<tr><td>${h(e)}${e===S.me.id?' <span class="mute">(you)</span>':''}</td><td>${e===OWNER_ICT?'<span class="mute">Main ICT admin</span>':`<button class="x" data-act="rmemail" data-e="${h(e)}" aria-label="Remove ${h(e)}">×</button>`}</td></tr>`).join('')}</tbody></table>
+  <div class="addrow" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto"><label>School email<input id="ne_e" type="email" placeholder="name@ybr.vic.edu.au"></label><input type="hidden" id="ne_r" value="admin"><button class="btn primary" data-act="addemail">Add</button></div>`:''}
   <p class="note" style="margin-top:22px">Preview only: these logins are kept in this browser. In the Microsoft 365 version, people sign in with their school Microsoft account and you choose here who is booking staff or ICT.</p>`}
  const c=cfg(),rows=[...(c.admins||[]).map(e=>({e,r:'admin'})),...(c.staff||[]).filter(e=>!(c.admins||[]).includes(e)).map(e=>({e,r:'staff'}))];
  return `<h1>Users</h1><p class="note">Anyone on staff can sign in as a teacher with their school Microsoft account. Add people here to make them booking staff or ICT administrators.</p>
@@ -896,7 +920,7 @@ $('#main').addEventListener('click',async e=>{
 
 /* ---------- demo data (only when the shared database isn't available) ---------- */
 function demo(){
- S.demo=true;S.canAdmin=false;S.canStaff=false;try{const dc=JSON.parse(localStorage.getItem('lb_demo_cfg')||'null');if(dc&&typeof dc==='object'){if(dc.school==='Yeshivah Primary – Laptop bookings')dc.school=DEF.school;S.cfg={...clone(DEF),...dc}}}catch(e){}S.cfg.admins=['ict@ybr.vic.edu.au'];S.me={id:'u1',name:'Sam Nguyen'};S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'};
+ S.demo=true;S.canAdmin=false;S.canStaff=false;try{const dc=JSON.parse(localStorage.getItem('lb_demo_cfg')||'null');if(dc&&typeof dc==='object'){if(dc.school==='Yeshivah Primary – Laptop bookings')dc.school=DEF.school;S.cfg={...clone(DEF),...dc}}}catch(e){}S.cfg.admins=[...new Set([OWNER_ICT,...(S.cfg.admins||[]).filter(x=>String(x).includes('@')&&!/school\.example|ict@ybr/.test(x))])];S.me={id:'u1',name:'Sam Nguyen'};S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'};
  let saved=null;try{saved=JSON.parse(localStorage.getItem('lb_demo_data')||'null')}catch(e){}
  if(saved&&Array.isArray(saved.trolleys)&&Array.isArray(saved.bookings)){S.trolleys=saved.trolleys;S.bookings=saved.bookings;S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'}}else{
  const mk=(id,name,campus,section,n,loc,bad=[])=>({id,name,campus,section,status:'active',loc,laptops:Array.from({length:n},(_,i)=>({tag:id.toUpperCase()+'-'+pad(i+1),st:bad[i]||'ok'}))});
@@ -912,7 +936,7 @@ function demo(){
  add('u1','main','Year 6','6A',addDays(d0,-7),'12:30','13:30',20,{status:'returned'});
  const n=nowMin();S.bookings.forEach(b=>{if(b.date===today()&&toMin(b.start)<=n&&toMin(b.end)>n)b.status='out'});
  saveDemo()}
- S.users=demoUsers();S.loaded=true;let lu=null;try{lu=localStorage.getItem('lb_demo_user')}catch(e){}const hit=lu&&S.users.find(x=>x.u===lu);const lk=LOGINS[location.hash.slice(1)];if(hit&&(!lk||lk.role===hit.role))demoLogin(hit);render()}
+ S.users=demoUsers();S.loaded=true;let lu=null;try{lu=localStorage.getItem('lb_demo_user')}catch(e){}let hit=lu&&S.users.find(x=>x.u===lu);if(!hit&&lu&&lu.includes('@')&&icts().includes(lu)){let nm=lu;try{nm=localStorage.getItem('lb_demo_name')||lu}catch(e){}hit={u:lu,name:nm,role:'admin'}}const lk=LOGINS[location.hash.slice(1)];if(hit&&(!lk||lk.role===hit.role))demoLogin(hit);render()}
 
 /* ---------- start: Microsoft sign-in, then SharePoint ---------- */
 function msPage(html){$('#nav').innerHTML='';whoLine();$('#main').innerHTML=html}
@@ -960,7 +984,7 @@ async function connect(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll(false).catch(()=>{})})}
 render();
 (async()=>{
- if(!CONF.clientId||!CONF.siteUrl||!window.msal){demo();return}
+ if(!CONF.clientId||!CONF.siteUrl||!window.msal){demo();initMsDemo();return}
  try{
   const pca=new msal.PublicClientApplication({auth:{clientId:CONF.clientId,authority:'https://login.microsoftonline.com/'+(CONF.tenantId||'organizations'),redirectUri:location.origin+location.pathname.replace(/index\.html$/,'')},cache:{cacheLocation:'localStorage'}});
   await pca.initialize();
