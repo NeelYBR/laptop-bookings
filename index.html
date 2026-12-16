@@ -125,6 +125,7 @@ td .actions{margin:0;gap:6px}
 tr.cx td{color:var(--mute)}
 .sec{margin:34px 0 10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
 .sec h2{margin:0}
+.locblk{margin-bottom:36px}.locblk .sec{margin-top:18px}
 .empty{padding:22px 0;color:var(--mute)}
 </style>
 
@@ -221,6 +222,8 @@ const sectionOf=y=>Object.keys(cfg().years).find(k=>cfg().years[k].includes(y))|
 const allYears=()=>Object.values(cfg().years).flat();
 const classList=()=>{const c=cfg().classes||{};return allYears().map(y=>[y,(c[y]||[])]).filter(x=>x[1].length)};
 const classYear=k=>{for(const[y,cs]of classList())if(cs.includes(k))return y;return null};
+const locKey=()=>F.loc?'@'+F.loc:F.section;
+const locsAt=campus=>S.trolleys.filter(t=>t.campus===campus);
 const shortYear=y=>String(y||'').replace('Year ','Y');
 const termOf=d=>(cfg().terms||[]).find(t=>t.s<=d&&d<=t.e);
 const ACTIVE=b=>b.status==='booked'||b.status==='out';
@@ -230,7 +233,7 @@ const nameOf=b=>b.teacherName||S.names[b.teacherId]||(b.teacherId&&b.teacherId==
 const mine=b=>S.me.id&&(b.teacherId===S.me.id||b.createdBy===S.me.id);
 
 /* ---------- availability engine ---------- */
-function eligible(campus,section){return S.trolleys.filter(t=>t.campus===campus&&(!section||t.section==='Shared'||t.section===section))}
+function eligible(campus,section){if(section&&section[0]==='@')return S.trolleys.filter(t=>t.campus===campus&&t.id===section.slice(1));return S.trolleys.filter(t=>t.campus===campus&&(!section||t.section==='Shared'||t.section===section))}
 function trolleyPeak(tid,list,date,s,e,ex){
  const ov=list.filter(b=>b.date===date&&ACTIVE(b)&&b.id!==ex&&toMin(b.start)<e&&toMin(b.end)>s&&(b.alloc||[]).some(a=>a.t===tid));
  if(!ov.length)return 0;
@@ -291,7 +294,7 @@ async function putItem(kind,obj){
  if(iid)await gx('PATCH',`${listPath(kind)}/${iid}/fields`,fields);
  else{const j=await gx('POST',listPath(kind),{fields});IDS[kind][id]=j.id}}
 async function delItem(kind,id){const iid=IDS[kind][id];if(iid){await gx('DELETE',`${listPath(kind)}/${iid}`);delete IDS[kind][id]}}
-function saveDemo(){if(!S.demo)return;try{localStorage.setItem('lb_demo_data',JSON.stringify({trolleys:S.trolleys,bookings:S.bookings}))}catch(e){}}
+function saveDemo(){if(!S.demo)return;try{localStorage.setItem('lb_demo_data2',JSON.stringify({trolleys:S.trolleys,bookings:S.bookings}))}catch(e){}}
 const local=(arr,obj)=>{const i=S[arr].findIndex(x=>x.id===obj.id);if(i<0)S[arr].push(clean(obj));else S[arr][i]=clean(obj)};
 const store={
  async saveBooking(b){if(MS)await putItem('bookings',b);local('bookings',b);saveDemo();changed()},
@@ -397,7 +400,7 @@ function nextDay(){return today()}
 function newForm(pre={}){const c=cfg();let last={};try{last=JSON.parse(localStorage.getItem('lb_last')||'{}')}catch(e){}
  const yrs=allYears();const year=yrs.includes(last.year)?last.year:yrs[0];if(classList().length&&!classYear(last.cls))last.cls='';
  const f={id:null,campus:c.campuses.some(x=>x.id===last.campus)?last.campus:c.campuses[0].id,date:nextDay(),year,cls:last.cls||'',mode:modes()[0][0],start:'09:00',dur:(c.durations||[60]).includes(60)?60:(c.durations||[60])[0],p1:0,p2:0,s:'09:00',e:'10:00',qty:25,rec:'none',until:'',notes:'',teacher:'',tname:last.tname||(S.me.name&&S.me.name!=='Teacher'?S.me.name:''),...pre};if(classYear(f.cls))f.year=classYear(f.cls);
- f.section=sectionOf(f.year);return f}
+ f.section=sectionOf(f.year);const ls=locsAt(f.campus);if(!ls.some(t=>t.id===f.loc))f.loc=ls.some(t=>t.id===last.loc)?last.loc:(ls[0]&&ls[0].id)||'';return f}
 function times(){const c=cfg();
  if(F.mode==='dur')return{s:F.start,e:fromMin(Math.min(toMin(F.start)+(+F.dur),24*60-1))};
  if(F.mode==='period'){const p=c.periods||[];const a=p[+F.p1],b=p[Math.max(+F.p1,+F.p2)];return a&&b?{s:a.s,e:b.e}:{s:'',e:''}}
@@ -427,6 +430,7 @@ function vBook(){
  ${S.isAdmin?`<label>Teacher’s name <span class="red">*</span><input id="f_teacher" list="dl_t" autocomplete="off" value="${h(F.teacher)}" placeholder="Start typing a name" required></label><datalist id="dl_t"></datalist>`:''}
  <div class="row">
   <label${oneCampus()?' hidden':''}>Campus<select id="f_campus">${c.campuses.map(x=>opt(x.id,x.name,F.campus)).join('')}</select></label>
+  <label>Location <span class="red">*</span><select id="f_loc" required>${locsAt(F.campus).map(t=>opt(t.id,t.name+' ('+okCount(t)+' laptops)',F.loc)).join('')||'<option value="">No locations set up</option>'}</select></label>
   <label>Date<input type="date" id="f_date" value="${h(F.date)}"${S.isAdmin?'':` min="${today()}" max="${addDays(today(),+c.aheadDays||180)}"`}></label>
  </div>
  <div class="row">
@@ -446,16 +450,16 @@ function vBook(){
  <div class="actions"><button type="submit" class="btn primary" id="f_go">Book</button>${editing?'<button type="button" class="btn" id="f_x">Discard changes</button>':''}</div>
  </form>
  <aside id="bp" class="card" aria-live="polite"></aside></div>`}
-function readForm(){
+function readForm(){if(!F)return;
  const g=id=>{const el=document.getElementById(id);return el?el.value:undefined};
  const r=n=>{const el=document.querySelector(`input[name=${n}]:checked`);return el?el.value:undefined};
- F.campus=g('f_campus')??F.campus;F.date=g('f_date')||F.date;F.year=g('f_year')??F.year;F.section=sectionOf(F.year);
+ F.campus=g('f_campus')??F.campus;F.loc=g('f_loc')??F.loc;if(!locsAt(F.campus).some(t=>t.id===F.loc)){const l0=locsAt(F.campus)[0];F.loc=l0?l0.id:''}F.date=g('f_date')||F.date;F.year=g('f_year')??F.year;F.section=sectionOf(F.year);
  F.cls=(g('f_cls')??F.cls).trim();{const y=classYear(F.cls);if(y){F.year=y;F.section=sectionOf(y)}}if(S.role==='teacher')F.tname=(g('f_tname')??F.tname).trim();F.mode=r('mode')||F.mode;F.start=g('f_start')??F.start;F.dur=+(g('f_dur')??F.dur);
  F.p1=+(g('f_p1')??F.p1);F.p2=+(g('f_p2')??F.p2);if(F.p2<F.p1){F.p2=F.p1;const e2=document.getElementById('f_p2');if(e2)e2.value=F.p1}F.s=g('f_s')??F.s;F.e=g('f_e')??F.e;
  F.qty=Math.max(0,parseInt(g('f_qty'))||0);F.rec=r('rec')||F.rec;F.until=g('f_until')??F.until;F.notes=g('f_notes')??F.notes;
  if(S.isAdmin)F.teacher=(g('f_teacher')??F.teacher).trim()}
 function dyn(){
- const f=$('#bf');if(!f)return;readForm();
+ const f=$('#bf');if(!f||!F)return;readForm();
  f.querySelectorAll('[data-m]').forEach(el=>el.hidden=el.dataset.m!==F.mode);
  const ue=f.querySelector('[data-r=until]'),tn=$('#f_term');const term=termOf(F.date);
  if(ue)ue.hidden=!(F.rec==='daily'||F.rec==='weekly'||(F.rec==='term'&&!term));
@@ -465,25 +469,25 @@ function dyn(){
  $('#f_when').classList.toggle('red',!ok);
  const yr=$('#f_yr');if(yr)yr.textContent=F.cls&&classYear(F.cls)?classYear(F.cls):'';
  const dates=occ(),S0=toMin(s),E0=toMin(e);
- let res=[];if(ok)res=dates.map(d=>({d,a:avail(F.campus,F.section,d,S0,E0,F.id)}));
+ let res=[];if(ok)res=dates.map(d=>({d,a:avail(F.campus,locKey(),d,S0,E0,F.id)}));
  const good=res.filter(r=>r.a.free>=F.qty&&F.qty>0);
  const go=$('#f_go'),past=!S.isAdmin&&F.date<today();
  const needName=(S.role==='teacher'&&!F.tname)||(S.isAdmin&&!F.teacher);
- const missing=!F.cls||needName;
+ const missing=!F.cls||needName||!F.loc;
  go.disabled=!ok||!F.qty||!good.length||past||missing;
  go.textContent=F.id?'Save changes':dates.length>1?`Book ${good.length} of ${dates.length} dates`:`Book ${F.qty||''} laptops`;
  const a=res[0]&&res[0].a;let html='';
  if(!ok){html='<p class="empty">Choose a start and finish time to see what’s free.</p>'}
  else{
   const enough=a.free>=F.qty;
-  html=`<p class="kick">${h(campName(F.campus))}${Object.keys(cfg().years).length>1?' · '+h(F.section):''} · ${fmtDL(F.date)}</p>
+  html=`<p class="kick">${h(trolleyName(F.loc))} · ${fmtDL(F.date)}</p>
   <div class="big"><b class="${enough?'':'red'}">${a.free}</b><span>of ${a.cap} laptops free<br>${fmtT(s)} – ${fmtT(e)}</span></div>
-  ${missing?`<p class="bad">${needName?(S.isAdmin?'Enter the teacher’s name':'Enter your name'):'Choose the class'}${needName&&!F.cls?' and class':''} to continue.</p>`:''}
+  ${missing&&!F.loc?'<p class="bad">Choose a location.</p>':''}${missing&&F.loc?`<p class="bad">${needName?(S.isAdmin?'Enter the teacher’s name':'Enter your name'):'Choose the class'}${needName&&!F.cls?' and class':''} to continue.</p>`:''}
   ${past?'<p class="bad">That date has passed.</p>':!F.qty?'<p class="bad">Enter how many laptops you need.</p>':enough?`<p class="good">${F.qty} laptops are available for this time.</p>`:`<p class="bad">Only ${a.free} laptops are free for the whole of this time. Pick a time with more free, or ask for fewer.</p>`}
   ${a.cap<a.total?`<p class="note">${a.total-a.cap} ${a.total-a.cap===1?'laptop is':'laptops are'} out of service.</p>`:''}`;
   if(dates.length>1){
    html+=`<h3 style="margin-top:22px">${dates.length} dates · ${good.length} can be booked</h3><table class="stack"><thead><tr><th>Date</th><th class="num">Free</th><th>Result</th></tr></thead><tbody>${res.map(r=>`<tr><td>${fmtD(r.d)}</td><td class="num">${r.a.free}</td><td>${r.a.free>=F.qty?'Will book':'<b class="red">Not enough laptops, will skip</b>'}</td></tr>`).join('')}</tbody></table>`}
-  html+=`<h3 style="margin-top:22px">Whole day at ${h(campName(F.campus))}</h3><p class="note">Pick a ${periodOnly()?'period':'row'} to book it.</p><div class="day mini">${dayRows(F.campus,F.section,F.date,{sel:[S0,E0],mini:1})}</div>`}
+  html+=`<h3 style="margin-top:22px">Whole day, ${h(trolleyName(F.loc))}</h3><p class="note">Pick a ${periodOnly()?'period':'row'} to book it.</p><div class="day mini">${dayRows(F.campus,locKey(),F.date,{sel:[S0,E0],mini:1})}</div>`}
  $('#bp').innerHTML=html}
 function teacherSearch(q){
  S.hits={};for(const b of S.bookings)if(b.teacherName&&b.teacherId)S.hits[b.teacherName]=b.teacherId;
@@ -493,7 +497,7 @@ async function submitBooking(){
  readForm();const{s,e}=times();
  if(!(toMin(e)>toMin(s)))return toast('The finish time needs to be after the start time.');
  if(!F.qty)return toast('Enter how many laptops you need.');
- if(S.isAdmin&&!F.teacher)return toast('Enter the teacher’s name.');if(!F.cls)return toast('Choose a class.');if(S.role==='teacher'&&!F.tname)return toast('Enter your name.');
+ if(S.isAdmin&&!F.teacher)return toast('Enter the teacher’s name.');if(!F.loc)return toast('Choose a location.');if(!F.cls)return toast('Choose a class.');if(S.role==='teacher'&&!F.tname)return toast('Enter your name.');
  const old=F.id?S.bookings.find(b=>b.id===F.id):null;
  let teacherId=S.me.id,teacherName=(S.role==='teacher'&&F.tname)||S.me.name||'';
  if(S.isAdmin&&F.teacher){if(S.hits[F.teacher]){teacherId=S.hits[F.teacher];teacherName=F.teacher}else if(/^\S+@\S+$/.test(F.teacher)){teacherId=F.teacher.toLowerCase();teacherName=F.teacher}else if(old&&F.teacher===nameOf(old)){teacherId=old.teacherId||null;teacherName=old.teacherName||''}else{teacherId=null;teacherName=F.teacher}}
@@ -504,23 +508,23 @@ async function submitBooking(){
  for(const d of dates){
   try{const r=await store.lock(F.campus+'_'+d,async()=>{
     const list=await store.fresh(d);
-    const a=avail(F.campus,F.section,d,toMin(s),toMin(e),F.id,list);
+    const a=avail(F.campus,locKey(),d,toMin(s),toMin(e),F.id,list);
     const isReq=false;
     const alloc=isReq?(a.free>=F.qty?[]:null):allocate(a.per,F.qty,F.section);if(!alloc)return false;
     const now=new Date().toISOString();
-    const nb={...(old||{}),id:F.id||uid(),teacherId,teacherName,campus:F.campus,section:F.section,year:F.year,cls:F.cls,date:d,start:s,end:e,qty:F.qty,alloc,series,rec:old?old.rec||'none':F.rec,status:old?old.status:(isReq?'requested':'booked'),notes:F.notes,createdBy:old?old.createdBy:S.me.id,createdAt:old?old.createdAt:now,updatedAt:now};
+    const nb={...(old||{}),id:F.id||uid(),teacherId,teacherName,campus:F.campus,loc:F.loc,section:F.section,year:F.year,cls:F.cls,date:d,start:s,end:e,qty:F.qty,alloc,series,rec:old?old.rec||'none':F.rec,status:old?old.status:(isReq?'requested':'booked'),notes:F.notes,createdBy:old?old.createdBy:S.me.id,createdAt:old?old.createdAt:now,updatedAt:now};
     await store.saveBooking(nb);
     if(MS&&!old&&!isReq&&!await stillFits(nb,s,e)){await store.delBooking(nb.id);return false}
     return true});
    (r?ok:bad).push(d)}catch(x){bad.push(d);err=x&&x.message||''}}
- try{localStorage.setItem('lb_last',JSON.stringify({campus:F.campus,year:F.year,cls:F.cls,tname:F.tname||''}))}catch(x){}
+ try{localStorage.setItem('lb_last',JSON.stringify({loc:F.loc,campus:F.campus,year:F.year,cls:F.cls,tname:F.tname||''}))}catch(x){}
  if(!ok.length){toast(err||'Those laptops were just taken by someone else. Please pick another time.');dyn();return}
  toast(F.id?'Saved.':ok.length===1?`Booked ${F.qty} laptops for ${fmtD(ok[0])}, ${fmtT(s)}.`:`Booked ${ok.length} dates.`+(bad.length?` ${bad.length} skipped (not enough laptops): ${bad.map(fmtD).join(', ')}.`:''),7000);
  F=null;location.hash=S.isAdmin?'ict-bookings':'mine';if(cur()==='book')render()}
 function editBooking(b){
  const c=cfg();const pi=(c.periods||[]).findIndex(p=>p.s===b.start),pj=(c.periods||[]).findIndex(p=>p.e===b.end);
  let mode='custom';if(b.start===c.dayStart&&b.end===c.dayEnd&&c.allowFull)mode='full';else if(pi>=0&&pj>=pi&&c.allowPeriods)mode='period';else if((c.durations||[]).includes(toMin(b.end)-toMin(b.start)))mode='dur';
- F=newForm({tname:b.teacherName||'',id:b.id,campus:b.campus,date:b.date,year:b.year,cls:b.cls||'',mode,start:b.start,dur:toMin(b.end)-toMin(b.start),p1:Math.max(0,pi),p2:Math.max(0,pj),s:b.start,e:b.end,qty:b.qty,notes:b.notes||'',teacher:S.isAdmin?nameOf(b):''});
+ F=newForm({tname:b.teacherName||'',id:b.id,campus:b.campus,loc:b.loc||((b.alloc||[])[0]||{}).t||'',date:b.date,year:b.year,cls:b.cls||'',mode,start:b.start,dur:toMin(b.end)-toMin(b.start),p1:Math.max(0,pi),p2:Math.max(0,pj),s:b.start,e:b.end,qty:b.qty,notes:b.notes||'',teacher:S.isAdmin?nameOf(b):''});
  if(location.hash==='#book')render();else location.hash='book'}
 async function cancelBooking(b){
  const sibs=b.series?S.bookings.filter(x=>x.series===b.series&&x.date>=b.date&&x.status==='booked'):[];
@@ -543,7 +547,7 @@ function statusPill(b){
  return '<span class="pill">Booked</span>'}
 function bookingTable(rows,{admin=false,actions=true}={}){
  if(!rows.length)return '<p class="empty">No bookings to show.</p>';
- return `<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Time</th>${admin?'<th>Teacher</th>':''}<th>Class</th>${oneCampus()?'':'<th>Campus</th>'}<th class="num">Laptops</th><th>Trolleys</th><th>Status</th>${actions?'<th></th>':''}</tr></thead><tbody>
+ return `<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Time</th>${admin?'<th>Teacher</th>':''}<th>Class</th>${oneCampus()?'':'<th>Campus</th>'}<th class="num">Laptops</th><th>Location</th><th>Status</th>${actions?'<th></th>':''}</tr></thead><tbody>
  ${rows.map(b=>{const live=ACTIVE(b),fut=b.date>today()||(b.date===today()&&toMin(b.end)>nowMin());
   const acts=[];
   if(live&&(fut||admin))acts.push(`<button class="btn sm ghost" data-act="edit" data-id="${h(b.id)}">Change</button>`);
@@ -570,22 +574,24 @@ function periodName(b){const p=(cfg().periods||[]);const i=p.findIndex(x=>x.s===
 function vAvail(){
  const c=cfg(),A=V.avail;if(!A.date)A.date=nextDay();if(!A.campus||!c.campuses.some(x=>x.id===A.campus))A.campus=c.campuses[0]&&c.campuses[0].id;
  if(!A.campus)return '<p class="empty">No campuses are set up yet.</p>';
- const sec=A.sec,st=toMin(c.dayStart),en=toMin(c.dayEnd),isT=A.date===today(),n=nowMin();
- const whole=avail(A.campus,sec,A.date,st,en);
- let stat;
- if(isT&&n>=st&&n<en){const a=avail(A.campus,sec,A.date,n,n+1);stat=`<div><b>${a.cap-a.free}</b><span>booked right now</span></div><div class="hot"><b>${a.free}</b><span>free right now</span></div>`}
- else{let lo=Infinity,at=st;for(const sl of slots()){const a=avail(A.campus,sec,A.date,sl.s,sl.e);if(a.free<lo){lo=a.free;at=sl.s}}
-  stat=`<div><b>${whole.cap-lo}</b><span>booked at the busiest time (${fmtT(at)})</span></div><div class="hot"><b>${lo}</b><span>free at the busiest time</span></div>`}
- const nb=S.bookings.filter(b=>b.date===A.date&&b.campus===A.campus&&ACTIVE(b)).length;
+ const ls=locsAt(A.campus);if(A.loc&&!ls.some(t=>t.id===A.loc))A.loc='';
+ const st=toMin(c.dayStart),en=toMin(c.dayEnd),isT=A.date===today(),n=nowMin();
+ const shown=A.loc?ls.filter(t=>t.id===A.loc):ls;
+ const block=t=>{const k='@'+t.id,whole=avail(A.campus,k,A.date,st,en);let stat;
+  if(isT&&n>=st&&n<en){const a=avail(A.campus,k,A.date,n,n+1);stat=`<div><b>${a.cap-a.free}</b><span>booked right now</span></div><div class="hot"><b>${a.free}</b><span>free right now</span></div>`}
+  else{let lo=Infinity,at=st;for(const sl of slots()){const a=avail(A.campus,k,A.date,sl.s,sl.e);if(a.free<lo){lo=a.free;at=sl.s}}if(lo===Infinity)lo=whole.cap;
+   stat=`<div><b>${whole.cap-lo}</b><span>booked at the busiest time (${fmtT(at)})</span></div><div class="hot"><b>${lo}</b><span>free at the busiest time</span></div>`}
+  return `<section class="locblk" data-loc="${h(t.id)}"><div class="sec"><h2>${h(t.name)}</h2>${t.status!=='active'?`<b class="red">${h(TSTAT[t.status]||t.status)}</b>`:''}</div>
+  <div class="stats"><div><b>${whole.total}</b><span>laptops</span></div><div><b>${whole.cap}</b><span>in service${whole.total>whole.cap?` (${whole.total-whole.cap} out)`:''}</span></div>${stat}</div>
+  <div class="day">${dayRows(A.campus,k,A.date)}</div></section>`};
  return `<h1>Laptops free, ${fmtDL(A.date)}</h1>
  <div class="filters">
   <div class="dnav"><button class="btn sm ghost" data-act="dprev" aria-label="Previous day">‹</button><label>Date<input type="date" id="a_date" value="${A.date}"></label><button class="btn sm ghost" data-act="dnext" aria-label="Next day">›</button></div>
   <label${oneCampus()?' hidden':''}>Campus<select id="a_campus">${c.campuses.map(x=>opt(x.id,x.name,A.campus)).join('')}</select></label>
-  <label${Object.keys(c.years).length<2?' hidden':''}>Show laptops for<select id="a_sec">${opt('','All year levels',sec)}${Object.keys(c.years).map(k=>opt(k,k,sec)).join('')}</select></label>
+  <label>Location<select id="a_loc">${opt('','All locations',A.loc||'')}${ls.map(t=>opt(t.id,t.name,A.loc||'')).join('')}</select></label>
  </div>
- <div class="stats"><div><b>${whole.total}</b><span>laptops at ${h(campName(A.campus))}</span></div><div><b>${whole.cap}</b><span>in service${whole.total>whole.cap?` (${whole.total-whole.cap} out of service)`:''}</span></div>${stat}<div><b>${nb}</b><span>bookings this day</span></div></div>
  <p class="note">Each row shows laptops booked (dark) and still free for that ${periodOnly()?'period':'time'}. Pick one to book it.</p>
- <div class="day">${dayRows(A.campus,sec,A.date)}</div>`}
+ ${shown.map(block).join('')||'<p class="empty">No locations are set up yet. ICT can add them under Devices.</p>'}`}
 
 /* ---------- ICT: today ---------- */
 function vToday(){
@@ -851,7 +857,7 @@ const AFTER={
   dyn()},
  availability(){const A=V.avail;
   $('#a_date').onchange=e=>{if(e.target.value){A.date=e.target.value;render()}};
-  $('#a_campus').onchange=e=>{A.campus=e.target.value;render()};$('#a_sec').onchange=e=>{A.sec=e.target.value;render()}},
+  $('#a_campus').onchange=e=>{A.campus=e.target.value;A.loc='';render()};$('#a_loc').onchange=e=>{A.loc=e.target.value;render()}},
  'ict-bookings'(){const A=V.all;
   const m={l_from:'from',l_to:'to',l_campus:'campus',l_sec:'sec',l_year:'year',l_status:'status'};
   for(const[id,k]of Object.entries(m))$('#'+id).onchange=e=>{if(!e.target.value&&(k==='from'||k==='to'))return;A[k]=e.target.value;if(k==='from'||k==='to')loadAllRange();else render()};
@@ -864,7 +870,7 @@ const AFTER={
 ['input','change'].forEach(ev=>$('#main').addEventListener(ev,e=>{if(cur()==='ict-setup'&&D)settingsInput(e.target)}));
 $('#main').addEventListener('click',async e=>{
  const sl=e.target.closest('.slot');
- if(sl&&cur()==='availability'){const A=V.avail;if(!S.isAdmin&&A.date<today())return;const pre={date:A.date,campus:A.campus};
+ if(sl&&cur()==='availability'){const A=V.avail;if(!S.isAdmin&&A.date<today())return;const lb=sl.closest('[data-loc]');const pre={date:A.date,campus:A.campus,loc:lb?lb.dataset.loc:''};
   if(sl.dataset.p!=null)Object.assign(pre,{mode:'period',p1:+sl.dataset.p,p2:+sl.dataset.p});else Object.assign(pre,{start:sl.dataset.t,s:sl.dataset.t,e:fromMin(toMin(sl.dataset.t)+60)});
   F=newForm(pre);if(!modes().some(m=>m[0]===F.mode))F.mode=modes()[0][0];location.hash='book';return}
  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
@@ -921,19 +927,17 @@ $('#main').addEventListener('click',async e=>{
 /* ---------- demo data (only when the shared database isn't available) ---------- */
 function demo(){
  S.demo=true;S.canAdmin=false;S.canStaff=false;try{const dc=JSON.parse(localStorage.getItem('lb_demo_cfg')||'null');if(dc&&typeof dc==='object'){if(dc.school==='Yeshivah Primary – Laptop bookings')dc.school=DEF.school;S.cfg={...clone(DEF),...dc}}}catch(e){}S.cfg.admins=[...new Set([OWNER_ICT,...(S.cfg.admins||[]).filter(x=>String(x).includes('@')&&!/school\.example|ict@ybr/.test(x))])];S.me={id:'u1',name:'Sam Nguyen'};S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'};
- let saved=null;try{saved=JSON.parse(localStorage.getItem('lb_demo_data')||'null')}catch(e){}
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('lb_demo_data2')||'null')}catch(e){}
  if(saved&&Array.isArray(saved.trolleys)&&Array.isArray(saved.bookings)){S.trolleys=saved.trolleys;S.bookings=saved.bookings;S.names={u1:'Sam Nguyen',u2:'Priya Shah',u3:'Tom Fraser',u4:'Leah Brooks',u5:'Ana Costa'}}else{
  const mk=(id,name,campus,section,n,loc,bad=[])=>({id,name,campus,section,status:'active',loc,laptops:Array.from({length:n},(_,i)=>({tag:id.toUpperCase()+'-'+pad(i+1),st:bad[i]||'ok'}))});
- S.trolleys=[mk('ma','Trolley A','main','Shared',30,'Library'),mk('mb','Trolley B','main','Shared',30,'Junior building'),mk('mc','Trolley C','main','Shared',40,'Senior building'),
-  ];S.trolleys[2].laptops[6].st='damaged';
+ S.trolleys=[mk('dn','Downstairs','main','Shared',30,'Downstairs'),mk('up','Upstairs','main','Shared',30,'Upstairs')];
  let d0=today();while(dow(d0)%6===0)d0=addDays(d0,1);let d1=addDays(d0,1);while(dow(d1)%6===0)d1=addDays(d1,1);
- const add=(t,campus,year,cls,date,s,e,qty,extra={})=>{const sec=sectionOf(year);const a=avail(campus,sec,date,toMin(s),toMin(e),null);const alloc=allocate(a.per,qty,sec);if(!alloc)return;
-  S.bookings.push({id:uid(),teacherId:t,teacherName:'',campus,section:sec,year,cls,date,start:s,end:e,qty,alloc,series:null,rec:'none',status:'booked',notes:'',createdBy:t,createdAt:new Date().toISOString(),...extra})};
- add('u2','main','Year 5','5B',d0,'09:00','10:00',30);add('u3','main','Year 6','6B',d0,'10:00','11:00',40);add('u4','main','Year 3','3A',d0,'11:30','12:30',25);
- add('u1','main','Year 6','6A',d0,'12:30','13:30',20);add('u5','main','Year 4','4A',d0,'14:15','15:15',55);
- add('u1','main','Year 6','6A',d1,'09:00','10:00',25);add('u2','main','Year 5','5B',d1,'09:00','11:00',30);add('u3','main','Year 6','6B',d1,'10:00','11:00',40);add('u5','main','Prep','PA',d1,'09:00','11:00',15);
- add('u3','main','Year 2','2A',addDays(d0,-3),'10:00','11:00',28,{status:'returned'});add('u2','main','Year 4','4B',addDays(d0,-4),'09:00','10:00',22,{status:'returned'});
- add('u1','main','Year 6','6A',addDays(d0,-7),'12:30','13:30',20,{status:'returned'});
+ const add=(t,campus,year,cls,date,s,e,qty,extra={})=>{const sec=sectionOf(year);const loc=extra.loc||(['Year 4','Year 5','Year 6'].includes(year)?'up':'dn');const a=avail(campus,'@'+loc,date,toMin(s),toMin(e),null);const alloc=allocate(a.per,qty,sec);if(!alloc)return;
+  S.bookings.push({id:uid(),teacherId:t,teacherName:'',campus,loc,section:sec,year,cls,date,start:s,end:e,qty,alloc,series:null,rec:'none',status:'booked',notes:'',createdBy:t,createdAt:new Date().toISOString(),...extra})};
+ add('u2','main','Year 5','5B',d0,'09:00','10:00',25);add('u3','main','Year 6','6B',d0,'10:00','11:00',28);add('u4','main','Year 3','3A',d0,'11:30','12:30',20);
+ add('u1','main','Year 6','6A',d0,'12:30','13:30',20);add('u5','main','Year 2','2A',d0,'09:00','10:00',15);
+ add('u1','main','Year 6','6A',d1,'09:00','10:00',20);add('u2','main','Year 1','1B',d1,'10:00','11:00',25);add('u5','main','Prep','PA',d1,'09:00','11:00',12);
+ add('u3','main','Year 4','4B',addDays(d0,-3),'10:00','11:00',28,{status:'returned'});add('u2','main','Year 1','1A',addDays(d0,-4),'09:00','10:00',22,{status:'returned'});
  const n=nowMin();S.bookings.forEach(b=>{if(b.date===today()&&toMin(b.start)<=n&&toMin(b.end)>n)b.status='out'});
  saveDemo()}
  S.users=demoUsers();S.loaded=true;let lu=null;try{lu=localStorage.getItem('lb_demo_user')}catch(e){}let hit=lu&&S.users.find(x=>x.u===lu);if(!hit&&lu&&lu.includes('@')&&icts().includes(lu)){let nm=lu;try{nm=localStorage.getItem('lb_demo_name')||lu}catch(e){}hit={u:lu,name:nm,role:'admin'}}const lk=LOGINS[location.hash.slice(1)];if(hit&&(!lk||lk.role===hit.role))demoLogin(hit);render()}
@@ -959,7 +963,7 @@ async function setupLists(){
   await sleep(1500);
   const c={...clone(DEF),admins:[S.me.id]};
   await putItem('settings',{...c,id:'main'});
-  for(const[k,n,count]of[['A','Trolley A',30],['B','Trolley B',30],['C','Trolley C',40]])
+  for(const[k,n,count]of[['UP','Upstairs',30],['DN','Downstairs',30]])
    await putItem('devices',{id:'t'+k,name:n,campus:'main',section:'Shared',status:'active',loc:'',laptops:Array.from({length:count},(_,i)=>({tag:'YP-'+k+'-'+pad(i+1),st:'ok'}))});
   toast('Booking lists created. You’re the first ICT administrator.',6000);
   await refreshAll(true)}

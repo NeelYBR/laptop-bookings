@@ -119,7 +119,7 @@ In the app, as ICT admin:
 - **Users**
   - Add the booking staff and your other ICT staff by school email, and choose their access. Anyone not listed can only use Teacher sign in.
 - **Devices**
-  - Rename Trolley A, B and C to match your real trolleys, or remove them.
+  - Check the two locations, Upstairs and Downstairs (30 laptops each), and add or rename devices to match.
   - Add your trolleys and devices.
 
 ## 8. Give teachers the link
